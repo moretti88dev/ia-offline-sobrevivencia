@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IA Offline · Sobrevivência</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Cpath d='M16 5l11 20H5z' fill='none' stroke='%23ffb000' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='19' r='2' fill='%23ffb000'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 4l12 22H4z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="19" r="2" fill="currentColor"/></svg>
+      <div><strong>IA Offline</strong><span>Sobrevivência · Anomalias · Multimodal</span></div>
+    </div>
+    <div class="chips" aria-live="polite">
+      <span class="chip" id="chip-net">…</span>
+      <span class="chip" id="chip-dev">…</span>
+      <span class="chip" id="chip-ext" title="Requisições para fora desta origem">…</span>
+    </div>
+    <button class="btn icon" id="theme-btn" type="button" title="Alternar tema (escuro / claro / noturno vermelho)">◐</button>
+  </header>
+
+  <div class="loadbar" id="loadbar" hidden><div class="fill" id="loadfill"></div><span id="loadtext"></span></div>
+
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button role="tab" data-tab="chat" aria-selected="true">Chat</button>
+    <button role="tab" data-tab="multi" aria-selected="false">Multimodal</button>
+    <button role="tab" data-tab="anom" aria-selected="false">Anomalias</button>
+    <button role="tab" data-tab="ocr" aria-selected="false">OCR</button>
+    <button role="tab" data-tab="kb" aria-selected="false">Conhecimento</button>
+    <button role="tab" data-tab="sys" aria-selected="false">Sistema</button>
+  </nav>
+
+  <div class="layout">
+    <aside class="params">
+      <details open>
+        <summary>Parâmetros do modelo</summary>
+        <div class="param">
+          <label for="temp">Temperature <output id="temp-v">0.4</output></label>
+          <input type="range" id="temp" min="0" max="2" step="0.1" value="0.4">
+          <p class="hint">Baixa = focado e previsível (recomendado para primeiros socorros). Alta = criativo, mais arriscado.</p>
+        </div>
+        <div class="param">
+          <label for="topk">Top K <output id="topk-v">20</output></label>
+          <input type="range" id="topk" min="1" max="128" step="1" value="20">
+          <p class="hint">Considera só as K palavras mais prováveis a cada passo. Menor = mais conservador.</p>
+        </div>
+        <div class="param">
+          <label for="maxtok">Máx. tokens <output id="maxtok-v">512</output></label>
+          <input type="range" id="maxtok" min="64" max="1536" step="32" value="512">
+        </div>
+        <div class="param">
+          <label for="model-select">Modelo de texto</label>
+          <select id="model-select">
+            <option value="llm">Qwen2.5 0.5B (rápido)</option>
+            <option value="llmLarge">Gemma 3 1B (mais preciso)</option>
+          </select>
+        </div>
+      </details>
+    </aside>
+
+    <main>
+      <!-- ============ CHAT ============ -->
+      <section class="panel" id="tab-chat">
+        <div class="chat-log" id="chat-log" aria-live="polite">
+          <div class="empty">
+            <h2>Pergunte sobre sobrevivência, primeiros socorros ou qualquer assunto.</h2>
+            <p>Tudo roda neste aparelho. Com “Usar base de conhecimento” ativo, as respostas se apoiam nos guias locais.</p>
+            <div class="suggest">
+              <button type="button">Como purificar água de um rio sem filtro?</button>
+              <button type="button">Como controlar um sangramento forte na perna?</button>
+              <button type="button">Estou perdido na mata, o que fazer primeiro?</button>
+              <button type="button">Sinais de hipotermia e o que fazer</button>
+            </div>
+          </div>
+        </div>
+        <form class="composer" id="chat-form">
+          <div class="composer-opts">
+            <label class="check"><input type="checkbox" id="use-rag" checked> Usar base de conhecimento</label>
+            <label class="check"><input type="checkbox" id="persona-survival" checked> Modo sobrevivência</label>
+            <button type="button" class="btn small" id="chat-new">Nova conversa</button>
+          </div>
+          <div class="composer-row">
+            <textarea id="chat-input" rows="2" placeholder="Digite sua pergunta… (Enter envia, Shift+Enter quebra linha)"></textarea>
+            <button type="submit" class="btn primary" id="chat-send">Enviar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============ MULTIMODAL ============ -->
+      <section class="panel" id="tab-multi" hidden>
+        <div class="grid2">
+          <div class="card">
+            <h3>Entrada</h3>
+            <div class="drop" id="multi-drop">
+              <span class="drop-hint">Arraste ou clique para escolher imagem / áudio</span>
+              <input type="file" id="multi-file" accept="image/*,audio/*" hidden>
+              <div id="multi-preview"></div>
+            </div>
+            <div class="row wrap">
+              <button type="button" class="btn small" id="multi-cam">📷 Câmera</button>
+              <button type="button" class="btn small" id="multi-mic">🎙 Gravar áudio</button>
+              <button type="button" class="btn small" id="multi-clear">Limpar</button>
+            </div>
+            <label for="multi-q">Pergunta (opcional para áudio)</label>
+            <textarea id="multi-q" rows="3" placeholder="Ex.: O que há de errado nesta imagem? / Resuma o que foi dito."></textarea>
+            <div class="row wrap">
+              <label class="check"><input type="checkbox" id="multi-tr" checked> Traduzir pergunta/resposta (PT ⇄ EN) com LLM local</label>
+              <label class="check"><input type="checkbox" id="multi-hires"> Alta resolução (mais lento)</label>
+            </div>
+            <button type="button" class="btn primary" id="multi-go">Analisar</button>
+            <button type="button" class="btn" id="multi-stop" hidden>Parar</button>
+          </div>
+          <div class="card">
+            <h3>Resultado</h3>
+            <div id="multi-out" class="output" aria-live="polite">Aguardando entrada.</div>
+            <div class="row wrap">
+              <button type="button" class="btn small" id="multi-to-chat">Enviar ao chat</button>
+              <button type="button" class="btn small" id="multi-to-kb">Salvar na base</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ANOMALIAS ============ -->
+      <section class="panel" id="tab-anom" hidden>
+        <div class="seg" role="radiogroup" aria-label="Método de detecção">
+          <label><input type="radio" name="anom-mode" value="diff" checked><span>Comparar com referência</span></label>
+          <label><input type="radio" name="anom-mode" value="normal"><span>Aprender o “normal”</span></label>
+          <label><input type="radio" name="anom-mode" value="clip"><span>Semântico (CLIP)</span></label>
+          <label><input type="radio" name="anom-mode" value="objects"><span>Objetos</span></label>
+        </div>
+        <p class="hint" id="anom-help"></p>
+        <div class="grid2">
+          <div class="card">
+            <div id="anom-ref-wrap">
+              <h3 id="anom-ref-title">Imagem de referência</h3>
+              <div class="drop small" id="anom-ref-drop"><span class="drop-hint">Imagem(ns) do estado normal</span><input type="file" id="anom-ref-file" accept="image/*" multiple hidden><div id="anom-ref-prev" class="thumbs"></div></div>
+              <div class="row wrap"><button type="button" class="btn small" id="anom-ref-clear">Limpar</button></div>
+            </div>
+            <h3>Imagem a inspecionar</h3>
+            <div class="drop small" id="anom-test-drop"><span class="drop-hint">Imagem para analisar</span><input type="file" id="anom-test-file" accept="image/*" hidden><div id="anom-test-prev" class="thumbs"></div></div>
+            <div class="row wrap"><button type="button" class="btn small" id="anom-cam">📷 Câmera</button></div>
+
+            <div id="opt-diff">
+              <div class="param"><label for="an-sens">Sensibilidade <output id="an-sens-v">60</output></label><input type="range" id="an-sens" min="1" max="100" value="60"></div>
+              <div class="param"><label for="an-blur">Suavização (px) <output id="an-blur-v">3</output></label><input type="range" id="an-blur" min="0" max="12" value="3"></div>
+              <div class="param"><label for="an-area">Área mínima (%) <output id="an-area-v">0.15</output></label><input type="range" id="an-area" min="0.02" max="3" step="0.01" value="0.15"></div>
+            </div>
+            <div id="opt-normal" hidden>
+              <div class="param"><label for="pc-grid">Grade de análise (N×N) <output id="pc-grid-v">4</output></label><input type="range" id="pc-grid" min="2" max="8" value="4"></div>
+              <div class="param"><label for="pc-thr">Limiar de anomalia <output id="pc-thr-v">0.30</output></label><input type="range" id="pc-thr" min="0.05" max="0.8" step="0.01" value="0.30"></div>
+              <p class="hint" id="pc-auto"></p>
+            </div>
+            <div id="opt-clip" hidden>
+              <label for="clip-normal">Descrições do estado NORMAL (uma por linha, em inglês)</label>
+              <textarea id="clip-normal" rows="3">a photo of a normal, intact scene
+a photo of a clean, undamaged object</textarea>
+              <label for="clip-anom">Descrições de ANOMALIA (uma por linha, em inglês)</label>
+              <textarea id="clip-anom" rows="5">a photo of a crack or damage
+a photo of fire or smoke
+a photo of flooding or water damage
+a photo of a rusty or corroded surface
+a photo of an injured person</textarea>
+              <div class="param"><label for="clip-grid">Varredura por regiões (N×N) <output id="clip-grid-v">3</output></label><input type="range" id="clip-grid" min="1" max="6" value="3"></div>
+              <div class="param"><label for="clip-thr">Limiar de alerta <output id="clip-thr-v">0.50</output></label><input type="range" id="clip-thr" min="0.1" max="0.95" step="0.01" value="0.5"></div>
+            </div>
+            <div id="opt-objects" hidden>
+              <div class="param"><label for="obj-thr">Confiança mínima <output id="obj-thr-v">0.60</output></label><input type="range" id="obj-thr" min="0.2" max="0.95" step="0.01" value="0.6"></div>
+            </div>
+            <div class="row wrap">
+              <button type="button" class="btn primary" id="anom-go">Detectar</button>
+              <button type="button" class="btn" id="anom-explain" disabled>Explicar com IA (VLM)</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Resultado</h3>
+            <div id="anom-verdict" class="verdict" hidden></div>
+            <div class="canvas-wrap"><canvas id="anom-canvas" width="4" height="3"></canvas></div>
+            <div id="anom-details" class="output small"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ OCR ============ -->
+      <section class="panel" id="tab-ocr" hidden>
+        <div class="grid2">
+          <div class="card">
+            <h3>Imagem com texto</h3>
+            <div class="drop" id="ocr-drop"><span class="drop-hint">Placas, rótulos, mapas, manuais fotografados…</span><input type="file" id="ocr-file" accept="image/*" hidden><div id="ocr-prev"></div></div>
+            <div class="row wrap">
+              <button type="button" class="btn small" id="ocr-cam">📷 Câmera</button>
+              <label class="check">Idioma
+                <select id="ocr-lang"><option value="por+eng">Português + Inglês</option><option value="por">Português</option><option value="eng">Inglês</option></select>
+              </label>
+            </div>
+            <button type="button" class="btn primary" id="ocr-go">Ler texto</button>
+          </div>
+          <div class="card">
+            <h3>Texto reconhecido</h3>
+            <textarea id="ocr-out" rows="12" placeholder="O texto aparecerá aqui (editável)."></textarea>
+            <div class="row wrap">
+              <button type="button" class="btn small" id="ocr-to-chat">Perguntar à IA</button>
+              <button type="button" class="btn small" id="ocr-to-kb">Salvar na base</button>
+              <span class="hint" id="ocr-conf"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CONHECIMENTO ============ -->
+      <section class="panel" id="tab-kb" hidden>
+        <div class="card">
+          <div class="row wrap">
+            <input type="search" id="kb-q" placeholder="Buscar nos guias (ex.: queimadura, água, raio)…" aria-label="Buscar">
+            <button class="btn small" id="kb-index" type="button">Indexar busca semântica</button>
+            <span class="hint" id="kb-stat"></span>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>Resultados / guias</h3><div id="kb-list" class="kb-list"></div></div>
+          <div class="card">
+            <h3>Adicionar documento</h3>
+            <input type="text" id="kb-title" placeholder="Título">
+            <textarea id="kb-text" rows="8" placeholder="Cole o texto aqui, ou importe um arquivo .txt / .md / .pdf"></textarea>
+            <div class="row wrap">
+              <input type="file" id="kb-file" accept=".txt,.md,.pdf,text/plain,application/pdf" hidden>
+              <button type="button" class="btn small" id="kb-file-btn">Importar arquivo…</button>
+              <button type="button" class="btn primary" id="kb-add">Adicionar à base</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SISTEMA ============ -->
+      <section class="panel" id="tab-sys" hidden>
+        <div class="grid2">
+          <div class="card"><h3>Ambiente</h3><dl id="sys-env" class="dl"></dl></div>
+          <div class="card"><h3>Modelos locais</h3><div id="sys-models"></div></div>
+        </div>
+        <div class="card">
+          <h3>Como manter 100% offline</h3>
+          <p class="hint">Rode <code>npm run setup</code> e <code>npm run models</code> UMA vez com internet. Depois copie a pasta inteira para o equipamento isolado e execute <code>node server.mjs</code> (ou <code>iniciar.bat</code>). O indicador “Externas: 0” no topo confirma que nenhum recurso foi buscado fora do servidor local; a política CSP da página bloqueia conexões externas.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toasts" aria-live="assertive"></div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

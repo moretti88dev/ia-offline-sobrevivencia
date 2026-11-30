@@ -1,0 +1,27 @@
+{
+  "name": "ia-offline-sobrevivencia",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "IA 100% local/offline: chat (temperature/topK), multimodal (imagem/áudio), detecção de anomalias e base de sobrevivência.",
+  "scripts": {
+    "setup": "node scripts/setup-offline.mjs",
+    "models": "node scripts/download-models.mjs",
+    "models:full": "node scripts/download-models.mjs --full",
+    "verify": "node scripts/verify.mjs",
+    "start": "node server.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/por": "1.0.0",
+    "dompurify": "3.5.0",
+    "idb-keyval": "6.3.0",
+    "marked": "18.4.0",
+    "minisearch": "7.2.0",
+    "pdfjs-dist": "5.6.205",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
+  }
+}

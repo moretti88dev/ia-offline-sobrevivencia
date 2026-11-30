@@ -1,0 +1,140 @@
+[
+  {
+    "id": "regra-dos-3",
+    "title": "Regra dos 3 e prioridades de sobrevivência",
+    "tags": ["prioridades", "básico", "planejamento"],
+    "text": "Regra dos 3 (valores aproximados): 3 minutos sem ar ou em água gelada; 3 horas sem abrigo em clima extremo (frio, calor, tempestade); 3 dias sem água; 3 semanas sem comida. Ordem de prioridade: 1) Segurança imediata e primeiros socorros (parar o sangramento, sair do perigo). 2) Proteção contra o clima (abrigo, roupa seca). 3) Sinalização para ser encontrado. 4) Água. 5) Fogo (calor, água segura, sinal). 6) Comida. Mantenha a calma: pare, respire, pense, observe e só então planeje (método PARE: Parar, Pensar, Observar, Planejar). Ficar parado e ser visível costuma ser melhor do que andar sem rumo, a menos que o local seja perigoso."
+  },
+  {
+    "id": "agua-purificacao",
+    "title": "Água: onde achar e como purificar",
+    "tags": ["água", "purificação", "fervura", "cloro"],
+    "text": "Água de rios, lagos, poças ou chuva deve ser tratada antes de beber. Melhor método: FERVURA. Deixe ferver em bolhas vigorosas por 1 minuto (3 minutos acima de 2.000 m de altitude). Se não puder ferver: filtre em pano limpo para tirar sujeira e depois use desinfetante. Hipoclorito de sódio (água sanitária) com 2 a 2,5% de cloro ativo, sem perfume nem aditivos: 2 gotas por litro de água limpa (4 gotas se estiver turva); misture e espere 30 minutos; deve ficar com leve cheiro de cloro. Pastilhas de purificação: siga a embalagem. Desinfecção solar (SODIS): garrafa PET transparente limpa, cheia de água pouco turva, exposta ao sol forte por 6 horas (2 dias se nublado). Fontes: água de chuva coletada com lona, orvalho colhido com pano, nascentes e córregos de correnteza (a montante, longe de animais e esgoto). Evite beber água do mar ou urina: pioram a desidratação. Racione o esforço, não a água: beba quando tiver sede e mantenha a urina clara."
+  },
+  {
+    "id": "desidratacao-soro",
+    "title": "Desidratação e soro caseiro de reidratação",
+    "tags": ["desidratação", "soro", "primeiros socorros", "calor"],
+    "text": "Sinais de desidratação: sede, boca seca, urina escura e pouca, tontura, dor de cabeça, cansaço, pulso rápido. Grave: confusão, desmaio, ausência de urina. Tratamento: descansar à sombra e beber líquidos em pequenos goles frequentes. Soro caseiro: 1 litro de água potável (fervida e fria), 6 colheres de chá rasas de açúcar e 1/2 colher de chá rasa de sal. Misture bem; beba aos poucos. Não aumente o sal: excesso é perigoso. Em vômitos, ofereça colheradas a cada poucos minutos. Procure ajuda médica assim que possível em casos graves, crianças pequenas, idosos ou se não conseguir manter líquidos."
+  },
+  {
+    "id": "fogo",
+    "title": "Como fazer e manter fogo",
+    "tags": ["fogo", "calor", "sinalização"],
+    "text": "Fogo precisa de três coisas: calor, combustível e oxigênio. Prepare tudo ANTES de acender. Material em três tamanhos: 1) isca (folhas secas, casca fina, fibras, algodão com vaselina, papel); 2) gravetos finos como palito de fósforo e depois como lápis; 3) lenha mais grossa. Escolha local protegido do vento e da chuva, afaste galhos e vegetação seca, faça uma base de pedras ou terra para isolar do solo úmido, limpe um círculo de pelo menos 2 metros. Acenda a isca pelo lado de onde vem o vento e vá adicionando gravetos finos, soprando devagar. Madeira morta e seca que ainda está em pé ou fora do chão queima melhor que a caída no solo úmido; por dentro de troncos úmidos a madeira costuma estar seca. Nunca deixe o fogo sem vigilância e, ao sair, apague com água e terra até não haver brasa nem calor. Nunca faça fogo dentro de barraca ou abrigo fechado: risco de intoxicação por monóxido de carbono e incêndio."
+  },
+  {
+    "id": "abrigo",
+    "title": "Construção de abrigo",
+    "tags": ["abrigo", "frio", "chuva", "isolamento"],
+    "text": "O abrigo protege de vento, chuva, frio e sol. Escolha o local: terreno plano e seco, longe de leitos de rio (risco de enchente), de árvores mortas ou galhos soltos, de encostas instáveis e de trilhas de animais. Isole-se do chão: o solo rouba calor; faça uma cama de folhas secas, galhos de pinheiro ou mochila embaixo de você. Abrigo simples: uma lona ou capa de chuva apoiada em corda esticada entre duas árvores a uns 1 m de altura, inclinada para escorrer a água, com a borda baixa voltada para o vento. Abrigo inclinado (lean-to): uma viga apoiada em duas forquilhas com galhos encostados e cobertos de folhas e ramos em camadas. Quanto menor o espaço, mais fácil de aquecer com o próprio corpo. Mantenha a roupa seca e use camadas. Cubra cabeça e pés. Em abrigos fechados, mantenha sempre uma entrada de ar."
+  },
+  {
+    "id": "sinalizacao",
+    "title": "Sinalização e pedido de socorro",
+    "tags": ["sinalização", "SOS", "resgate", "apito", "espelho"],
+    "text": "Sinais internacionais de socorro usam o padrão de TRÊS: três apitos, três tiros, três fogueiras em triângulo, três clarões de espelho ou lanterna, repetidos com pausa de cerca de um minuto. Apito: muito mais econômico que gritar. Espelho ou superfície brilhante (CD, tampa de lata): mire o reflexo na direção de aviões ou de pessoas passando com as mãos em V. Fogueiras: fumaça branca durante o dia (adicione folhas verdes) e chama brilhante à noite. Sinais no solo: SOS grande, de pelo menos 3 metros por letra, com material contrastante (pedras escuras na areia, galhos na neve), ou um grande X, que significa 'preciso de ajuda médica'. Roupas ou panos coloridos em lugar aberto e alto. Se houver celular, mesmo sem sinal, tente enviar mensagem de texto (SMS), pois pode passar com sinal fraco; economize bateria em modo avião e brilho baixo, e ligue só para tentar contato. Telefones de emergência no Brasil: 192 (SAMU), 193 (Bombeiros), 190 (Polícia), 199 (Defesa Civil), 112 (emergência geral)."
+  },
+  {
+    "id": "hemorragia",
+    "title": "Hemorragia: controle de sangramento e torniquete",
+    "tags": ["hemorragia", "sangramento", "torniquete", "primeiros socorros"],
+    "text": "Sangramento grave mata em minutos: aja primeiro nele. 1) Proteja-se (luvas, sacola plástica ou mãos limpas, se possível). 2) PRESSÃO DIRETA: pressione com força, com pano limpo ou gaze, sobre a ferida, sem aliviar. Se o pano encharcar, coloque outro por cima sem retirar o primeiro. 3) Eleve o membro, se não houver fratura. 4) Faça curativo compressivo com atadura bem firme. 5) Torniquete só em membro (braço ou perna) quando a pressão direta não controla um sangramento que ameaça a vida: aplique 5 a 7 cm acima da ferida (nunca sobre articulação), aperte até o sangramento parar, anote o horário e NÃO afrouxe nem retire; aperte mais se continuar sangrando. Largura mínima da faixa: cerca de 4 cm; não use cordas finas. Mantenha a pessoa deitada e aquecida, com as pernas elevadas se não houver trauma na coluna. Sinais de choque: pele pálida, fria e suada, pulso fraco e rápido, confusão. Não remova objetos cravados: estabilize-os com curativo ao redor. Procure atendimento médico urgente."
+  },
+  {
+    "id": "rcp",
+    "title": "Parada cardiorrespiratória: RCP",
+    "tags": ["RCP", "parada cardíaca", "ressuscitação", "primeiros socorros"],
+    "text": "Pessoa inconsciente que não responde e não respira normalmente (ou só 'suspira'): peça ajuda, ligue 192 se possível e comece a RCP imediatamente. Posição: pessoa de costas em superfície firme; suas mãos sobrepostas no centro do peito (metade inferior do osso do esterno), braços esticados. Compressões: empurre com força, cerca de 5 a 6 cm de profundidade em adultos, no ritmo de 100 a 120 por minuto (ritmo de 'Stayin' Alive'), deixando o peito voltar completamente. Sem treinamento: faça apenas compressões contínuas. Com treinamento: ciclos de 30 compressões e 2 ventilações boca a boca (1 segundo cada, vendo o peito subir). Crianças: uma ou duas mãos, cerca de 5 cm (1/3 do tórax); bebês: dois dedos, cerca de 4 cm. Se houver DEA (desfibrilador), ligue e siga as instruções de voz. Troque quem comprime a cada 2 minutos para não cansar. Só pare se a pessoa respirar normalmente, se chegar ajuda, se houver perigo ou se você estiver exausto."
+  },
+  {
+    "id": "engasgo",
+    "title": "Engasgo: manobra de Heimlich",
+    "tags": ["engasgo", "Heimlich", "obstrução", "primeiros socorros"],
+    "text": "Engasgo grave: a pessoa não consegue falar, tossir ou respirar, leva as mãos ao pescoço e fica azulada. Se ela tosse com força, incentive a tossir e não interfira. Adulto ou criança maior consciente: fique atrás, passe os braços ao redor da cintura, feche uma mão em punho acima do umbigo e abaixo do osso do peito, segure o punho com a outra mão e faça compressões rápidas para dentro e para cima até desobstruir ou a pessoa perder a consciência. Grávida ou obeso: faça as compressões no meio do peito. Se ficar inconsciente: deite no chão, ligue 192 e inicie RCP; a cada ciclo de compressões olhe a boca e retire o objeto apenas se estiver visível. Bebê (menores de 1 ano): apoie de bruços sobre o antebraço, cabeça mais baixa que o corpo, dê 5 tapas firmes nas costas entre as escápulas; vire de barriga para cima e dê 5 compressões com dois dedos no centro do peito; repita."
+  },
+  {
+    "id": "queimaduras",
+    "title": "Queimaduras",
+    "tags": ["queimadura", "primeiros socorros", "fogo"],
+    "text": "Pare a queimadura: afaste a pessoa da fonte de calor; se a roupa estiver pegando fogo, pare, deite e role no chão (ou abafe com cobertor). Resfrie a queimadura com água corrente fria (não gelada) por 10 a 20 minutos. Retire anéis, pulseiras e roupas não coladas antes de inchar. Cubra frouxamente com pano limpo e não aderente ou filme plástico. NÃO use gelo, pasta de dente, manteiga, óleo, borra de café nem estoure bolhas. Procure atendimento urgente se a queimadura for grande (maior que a palma da mão da vítima), profunda (esbranquiçada, escurecida, sem dor), no rosto, mãos, pés, genitais, articulações, circundar membro, causada por produtos químicos ou eletricidade, ou em crianças e idosos. Mantenha a pessoa aquecida (o resto do corpo) e hidratada. Queimadura química: lave com muita água corrente por pelo menos 20 minutos."
+  },
+  {
+    "id": "fraturas",
+    "title": "Fraturas, entorses e imobilização",
+    "tags": ["fratura", "imobilização", "tala", "primeiros socorros"],
+    "text": "Suspeite de fratura se há dor intensa, inchaço, deformidade, incapacidade de usar o membro ou estalo no momento do trauma. Não tente 'colocar o osso no lugar'. Imobilize na posição em que foi encontrado, incluindo a articulação acima e abaixo da lesão, com tala improvisada (galhos, revista enrolada, prancha, travesseiro) acolchoada e fixada com tiras de pano sem apertar demais. Fratura exposta (osso aparente): controle o sangramento com pressão ao redor, cubra com pano limpo e imobilize sem empurrar o osso para dentro. Verifique pulso, cor e sensibilidade abaixo da tala; se ficar azulado, frio ou dormente, afrouxe. Aplique frio (com pano entre o gelo e a pele) para reduzir inchaço, 15 a 20 minutos por vez. Suspeita de lesão na coluna (queda de altura, acidente, dor no pescoço ou costas, formigamento): não mova a pessoa, a não ser que haja perigo imediato; mantenha cabeça e pescoço alinhados e imóveis."
+  },
+  {
+    "id": "hipotermia",
+    "title": "Hipotermia e exposição ao frio",
+    "tags": ["hipotermia", "frio", "congelamento", "primeiros socorros"],
+    "text": "Sinais: tremores intensos, mãos desajeitadas, fala arrastada, sonolência, confusão. Quando os tremores param e a pessoa fica rígida e apática, o caso é grave. Ação: leve a pessoa para um local abrigado, tire roupas molhadas, seque e vista roupas secas em camadas; isole do chão; cubra também a cabeça. Aqueça o tronco (peito, axilas, virilha) com bolsas de água morna (não quente) envoltas em pano, cobertores e contato corporal. Ofereça bebida morna e doce se estiver consciente e conseguir engolir; sem álcool nem cafeína. Manuseie com delicadeza. Não esfregue braços e pernas, não aqueça rápido demais com calor direto nem banho quente. Congelamento local (pele branca, dura, sem sensação): aqueça com água morna (37 a 39 °C) apenas se não houver risco de recongelar; não esfregue. Prevenção: roupas em camadas, mantenha-se seco, coma e beba, evite suar demais, proteja extremidades. Em hipotermia grave, procure atendimento médico urgente."
+  },
+  {
+    "id": "calor-insolacao",
+    "title": "Calor excessivo e insolação",
+    "tags": ["calor", "insolação", "hipertermia", "primeiros socorros"],
+    "text": "Exaustão por calor: suor intenso, pele fria e úmida, fraqueza, náusea, dor de cabeça, tontura. Leve para a sombra, afrouxe a roupa, resfrie com pano úmido e vento, e hidrate aos poucos com água e sal (soro caseiro). Insolação (emergência): temperatura corporal acima de 40 °C, pele quente e seca ou suada, confusão mental, convulsão, desmaio. Resfrie o corpo IMEDIATAMENTE: sombra, retire roupas excedentes, molhe o corpo com água e abane, coloque compressas frias no pescoço, axilas e virilha; se possível, imersão em água fria. Chame ajuda médica. Prevenção: trabalhe nas horas mais frescas, use chapéu e roupa clara e solta, descanse à sombra, beba água regularmente."
+  },
+  {
+    "id": "picadas-animais",
+    "title": "Picadas de cobra, escorpião e aranha",
+    "tags": ["cobra", "picada", "escorpião", "aranha", "veneno"],
+    "text": "Cobra: afaste-se do animal, mantenha a vítima calma e deitada, com o membro picado imobilizado na altura do corpo ou levemente abaixo, remova anéis e relógios, lave com água e sabão e procure serviço de saúde para soro antiveneno o quanto antes (ligue 192). NÃO corte, NÃO sugue, NÃO faça torniquete, NÃO aplique gelo, ervas ou álcool, NÃO dê bebidas alcoólicas. Se possível, fotografe o animal à distância para identificação. Escorpião e aranhas: lave o local, aplique compressa morna, mantenha repouso e procure atendimento; crianças e idosos são mais graves. Abelhas e vespas: retire o ferrão raspando com um cartão, lave e aplique compressa fria; reação alérgica grave (inchaço de rosto ou língua, falta de ar, tontura) exige ajuda de emergência. Prevenção: use botas e calças em mata, olhe antes de sentar ou pôr a mão em pedras e troncos, balance sapatos e roupas antes de vestir, use lanterna à noite."
+  },
+  {
+    "id": "orientacao",
+    "title": "Orientação sem bússola (sol, estrelas, relógio)",
+    "tags": ["orientação", "navegação", "bússola", "sol", "estrelas"],
+    "text": "O sol nasce aproximadamente a leste e se põe a oeste. Se você abrir o braço direito para onde o sol nasce, o norte ficará à frente e o sul atrás. Método da sombra: finque um graveto no chão, marque a ponta da sombra; espere 15 a 30 minutos e marque de novo; a linha entre as duas marcas aponta aproximadamente de oeste (primeira) para leste (segunda), em qualquer hemisfério. Hemisfério sul à noite: localize o Cruzeiro do Sul e prolongue o braço maior da cruz cerca de 4,5 vezes; desse ponto desça verticalmente ao horizonte, que indica o sul aproximado. Hemisfério norte: a Estrela Polar indica o norte. Relógio analógico (hemisfério sul): aponte a marca das 12 horas para o sol; a metade do ângulo entre o ponteiro das horas e o 12 indica o norte (use o horário sem horário de verão). Se estiver perdido: pare, marque o ponto, siga curso d'água ou cerca para baixo (leva a povoados) e evite ficar andando em círculos; sinalizações e trilhas ajudam. Em dúvida, fique no lugar e sinalize."
+  },
+  {
+    "id": "alimentacao",
+    "title": "Alimentação em emergência e segurança alimentar",
+    "tags": ["comida", "alimentação", "plantas", "pesca", "segurança"],
+    "text": "Você sobrevive semanas sem comida mas poucos dias sem água; priorize água, abrigo e sinalização antes. Alimentos prontos e enlatados: consuma primeiro os perecíveis (geladeira, congelador), depois os enlatados e secos. Sem energia, alimentos refrigerados abertos devem ser descartados após 4 horas acima de 5 °C. Plantas e cogumelos: NÃO coma o que não conhece com certeza; envenenamento e vômitos agravam a desidratação. Regras de prudência: evite plantas com seiva leitosa, sabor amargo ou ardido, cheiro de amêndoa, sementes em vagens ou frutos em grupos de cinco. Cogumelos silvestres: evite sempre. Fontes mais seguras: insetos bem cozidos, peixes e moluscos de água doce bem cozidos, ovos cozidos. Cozinhe carnes e peixes até o fim; não coma fígado de animais polares nem peixes com aspecto estranho. Higiene: lave as mãos com água e sabão (ou cinza), separe alimento cru do cozido, use utensílios limpos. Coma devagar, em pequenas porções após longo jejum."
+  },
+  {
+    "id": "higiene-saneamento",
+    "title": "Higiene e saneamento em emergências",
+    "tags": ["higiene", "saneamento", "doenças", "latrina"],
+    "text": "A maior parte das doenças em emergências vem da água e das fezes. Lave as mãos com água e sabão por 20 segundos: depois de usar o banheiro, antes de preparar comida e comer, depois de cuidar de feridos. Sem água para lavar: use álcool gel 70%. Banheiro de emergência: faça uma latrina a pelo menos 30 m de rios e fontes de água e longe do acampamento, com buraco de 30 a 60 cm, cobrindo com terra a cada uso; ou use balde com saco plástico duplo e cal ou serragem, descartando de forma segura. Lixo: guarde em sacos fechados, longe de alimentos, para evitar animais e insetos. Feridas: lave com água potável e sabão, cubra com curativo limpo e troque diariamente; sinais de infecção (vermelhidão crescente, pus, calor, febre) exigem atendimento. Mantenha os pés secos e limpos, troque meias molhadas. Diarreia: reidrate com soro caseiro e procure ajuda se durar mais de 2 dias, houver sangue ou febre."
+  },
+  {
+    "id": "kit-emergencia",
+    "title": "Kit de emergência e mochila de sobrevivência",
+    "tags": ["kit", "mochila", "planejamento", "preparação"],
+    "text": "Mochila para 72 horas por pessoa (revise a cada 6 meses): água (3 litros por pessoa/dia para beber e higiene mínima) e pastilhas ou filtro; alimentos não perecíveis e prontos; lanterna e pilhas ou lanterna de manivela; rádio a pilha ou manivela; apito; carregador portátil e cabos; fósforos à prova d'água e isqueiro; faca ou canivete; corda ou fita; lona ou manta térmica; roupas extras, capa de chuva e agasalho; kit de primeiros socorros (gaze, esparadrapo, atadura, antisséptico, analgésico, luvas, tesoura, torniquete); medicamentos de uso contínuo por pelo menos uma semana; documentos em saco plástico, dinheiro em espécie; mapa de papel e bússola; itens de higiene; máscara de proteção. Plano da família: ponto de encontro, contatos de emergência anotados em papel, rota de saída, local de abrigo. Guarde uma cópia deste conhecimento impressa."
+  },
+  {
+    "id": "incendio-fumaca",
+    "title": "Incêndio e fumaça",
+    "tags": ["incêndio", "fumaça", "evacuação", "monóxido de carbono"],
+    "text": "Em incêndio no ambiente fechado: saia imediatamente, não perca tempo recolhendo pertences, e ligue 193. Fumaça sobe: mantenha-se abaixado, perto do chão, cobrindo nariz e boca com pano úmido. Antes de abrir uma porta, toque-a com as costas da mão: se estiver quente, não abra e procure outra saída. Se estiver preso: feche a porta, vede frestas com panos molhados, vá para perto da janela e sinalize. Não use elevador. Se a roupa pegar fogo: pare, deite e role. Intoxicação por monóxido de carbono (gerador, fogão, braseiro em ambiente fechado): dor de cabeça, tontura, náusea, sonolência. Leve a pessoa ao ar livre imediatamente e procure atendimento. Nunca use geradores, fogões a gás ou carvão em ambiente fechado ou pouco ventilado. Incêndio florestal: afaste-se contra o vento, procure áreas já queimadas, corpos d'água ou terreno sem vegetação, e cubra a pele."
+  },
+  {
+    "id": "inundacao-tempestade",
+    "title": "Inundação, tempestade e raios",
+    "tags": ["inundação", "enchente", "raio", "tempestade"],
+    "text": "Enchente: suba para local alto e não espere a água subir; nunca atravesse água corrente (15 cm podem derrubar uma pessoa e 60 cm arrastam um carro); evite contato com água de enchente, que pode estar contaminada, e desligue a energia elétrica antes que a água chegue ao quadro. Depois da cheia: ferva ou trate a água, descarte alimentos que tiveram contato com a água. Raios: procure abrigo em edificação fechada ou carro; evite campos abertos, topos, árvores isoladas, água e estruturas metálicas; se estiver ao ar livre e sentir os cabelos arrepiarem, agache com os pés juntos, cabeça baixa, sem deitar no chão. Aguarde 30 minutos após o último trovão para sair do abrigo. Vendaval e ciclone: fique longe de janelas, em cômodo interno e baixo; evite árvores e fios caídos. Fios caídos: considere sempre energizados, mantenha distância de pelo menos 10 metros. Defesa Civil: 199."
+  },
+  {
+    "id": "terremoto",
+    "title": "Terremoto e desabamentos",
+    "tags": ["terremoto", "tremor", "desabamento", "escombros"],
+    "text": "Durante o tremor: abaixe, proteja a cabeça e o pescoço e segure-se (embaixo de uma mesa resistente ou junto de parede interna), longe de janelas, vidros, estantes e luminárias. Não corra para fora durante o tremor nem use elevador. Ao ar livre, afaste-se de edifícios, postes e fios. Depois: verifique feridos, cheire se há vazamento de gás (se sentir, abra janelas, não acenda fósforos nem interruptores, saia e feche o registro), cuidado com réplicas e estruturas danificadas. Soterrado: cubra a boca com pano para filtrar poeira, não acenda fósforos, bata em tubulações ou paredes com intervalos regulares ou use apito em vez de gritar para economizar ar e energia. Resgate: não remova escombros pesados sem necessidade para não provocar novo colapso; procure as equipes de resgate. Tsunami: se estiver perto da costa e sentir tremor forte e longo, ou o mar recuar de forma incomum, vá imediatamente para terreno alto."
+  },
+  {
+    "id": "comunicacao-radio",
+    "title": "Comunicação em emergência e rádio",
+    "tags": ["rádio", "comunicação", "energia", "bateria"],
+    "text": "Quando a telefonia cai, use rádio de pilha ou manivela (AM/FM) para receber alertas oficiais. Rádios de comunicação de curto alcance (FRS/PMR) e radioamadorismo podem manter a comunicação local; combine antecipadamente frequências e horários de escuta com a família ou grupo. Em transmissão de emergência, fale devagar e com clareza: quem você é, onde está, quantas pessoas, ferimentos e o que precisa. Alfabeto fonético ajuda a soletrar nomes. Socorro por voz em rádio: 'MAYDAY, MAYDAY, MAYDAY' repetido (perigo de vida) ou 'PAN-PAN' (urgência sem risco de vida imediato). Poupe baterias: reduza o brilho do celular, feche aplicativos, ative o modo avião ou economia, desligue o Bluetooth, mantenha o aparelho aquecido (o frio descarrega) e use carregadores portáteis ou solares. Deixe sempre escrito em papel os números importantes e os pontos de encontro."
+  },
+  {
+    "id": "aviso-uso",
+    "title": "Aviso de uso e limites da IA",
+    "tags": ["aviso", "limites", "IA", "segurança"],
+    "text": "Este assistente roda localmente com modelos pequenos que podem errar, inventar informações ou interpretar mal imagens e áudios. Use as respostas como apoio à decisão, nunca como única fonte em situações de risco de vida. Quando possível, confirme com profissionais de saúde, equipes de resgate ou manuais oficiais. Em emergências médicas graves, procure atendimento profissional o mais rápido possível. Detecção de anomalias em imagens é auxiliar: falsos positivos e falsos negativos acontecem, por isso confirme visualmente os achados. A base de conhecimento acima traz orientações gerais e conservadoras de primeiros socorros e sobrevivência; não substitui treinamento prático."
+  }
+]

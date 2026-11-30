@@ -1,0 +1,248 @@
+// Camada de IA 100% local: Transformers.js + ONNX Runtime Web carregados de /vendor, modelos de /models.
+import * as T from '../vendor/transformers/transformers.min.js';
+import { MODELS } from './config.js';
+
+const { env, pipeline, TextStreamer, InterruptableStoppingCriteria, AutoProcessor, AutoModelForVision2Seq,
+  CLIPVisionModelWithProjection, RawImage } = T;
+
+// ---- Configuração offline: nenhuma requisição externa ----
+env.allowRemoteModels = false;
+env.allowLocalModels = true;
+env.localModelPath = '/models/';
+env.useBrowserCache = false; // os arquivos já estão em disco, evita duplicar no Cache Storage
+env.backends.onnx.wasm.wasmPaths = {
+  mjs: '/vendor/ort/ort-wasm-simd-threaded.asyncify.mjs',
+  wasm: '/vendor/ort/ort-wasm-simd-threaded.asyncify.wasm',
+};
+if (self.crossOriginIsolated) env.backends.onnx.wasm.numThreads = Math.min(navigator.hardwareConcurrency || 4, 8);
+
+export { RawImage };
+export const bus = new EventTarget();
+const emit = (type, detail) => bus.dispatchEvent(new CustomEvent(type, { detail }));
+
+// ---- Dispositivo ----
+let _device;
+export async function detectDevice() {
+  if (_device) return _device;
+  _device = 'wasm';
+  try {
+    if (navigator.gpu) {
+      const adapter = await navigator.gpu.requestAdapter();
+      if (adapter) _device = 'webgpu';
+    }
+  } catch { /* segue com wasm */ }
+  return _device;
+}
+
+// ---- Progresso de carregamento ----
+function progressCb(label) {
+  return (p) => {
+    if (p.status === 'progress' && p.total) emit('progress', { label, file: p.file, pct: (p.loaded / p.total) * 100 });
+    else if (p.status === 'ready' || p.status === 'done') emit('progress', { label, done: true });
+    else if (p.status === 'initiate') emit('progress', { label, file: p.file, pct: 0 });
+  };
+}
+
+// ---- Cache de modelos carregados (carregamento sob demanda) ----
+const cache = new Map();
+async function load(key, factory) {
+  if (!cache.has(key)) {
+    emit('loading', { key, on: true });
+    cache.set(key, factory().catch((e) => { cache.delete(key); throw e; }).finally(() => emit('loading', { key, on: false })));
+  }
+  return cache.get(key);
+}
+/** Tenta o dispositivo preferido e, se falhar, recai em WASM (CPU). */
+async function withFallback(prefer, build) {
+  try { return await build(prefer); }
+  catch (e) {
+    if (prefer === 'wasm') throw e;
+    console.warn('WebGPU falhou, usando WASM:', e);
+    return build('wasm');
+  }
+}
+export async function release(key) {
+  const p = cache.get(key);
+  if (!p) return;
+  cache.delete(key);
+  try { const m = await p; await (m.dispose?.() ?? m.model?.dispose?.()); } catch { /* ignore */ }
+}
+export function loadedModels() { return [...cache.keys()]; }
+
+// ---- Verifica quais modelos existem em disco ----
+export async function modelStatus() {
+  const out = {};
+  await Promise.all(Object.entries(MODELS).map(async ([key, m]) => {
+    try {
+      const r = await fetch(`/models/${m.repo}/config.json`, { method: 'HEAD' });
+      out[key] = r.ok;
+    } catch { out[key] = false; }
+  }));
+  return out;
+}
+
+// =====================================================================
+// 1) CHAT (LLM) — temperature + topK, streaming, parar
+// =====================================================================
+export async function getLLM(key = 'llm') {
+  const m = MODELS[key];
+  return load(key, async () => {
+    const device = await detectDevice();
+    return withFallback(device, (dev) =>
+      pipeline('text-generation', m.repo, { dtype: m.dtype, device: dev, progress_callback: progressCb(m.label) }));
+  });
+}
+
+let llmStop = null;
+export function stopGeneration() { llmStop?.interrupt(); }
+
+/**
+ * @param messages [{role, content}]
+ * @param opts {temperature, topK, maxTokens, modelKey, onToken(textChunk, fullText)}
+ */
+export async function chat(messages, { temperature = 0.7, topK = 20, maxTokens = 512, modelKey = 'llm', onToken } = {}) {
+  const gen = await getLLM(modelKey);
+  llmStop = new InterruptableStoppingCriteria();
+  let full = '';
+  const streamer = new TextStreamer(gen.tokenizer, {
+    skip_prompt: true,
+    skip_special_tokens: true,
+    callback_function: (t) => { full += t; onToken?.(t, full); },
+  });
+  const sample = temperature > 0.01;
+  await gen(messages, {
+    max_new_tokens: maxTokens,
+    do_sample: sample,
+    ...(sample ? { temperature, top_k: Math.max(1, Math.round(topK)) } : {}),
+    repetition_penalty: 1.1,
+    streamer,
+    stopping_criteria: llmStop,
+  });
+  return full.trim();
+}
+
+// =====================================================================
+// 2) MULTIMODAL — imagem → texto (SmolVLM) e áudio → texto (Whisper)
+// =====================================================================
+async function getVLM() {
+  const m = MODELS.vlm;
+  return load('vlm', async () => {
+    const processor = await AutoProcessor.from_pretrained(m.repo);
+    const device = await detectDevice();
+    const model = await withFallback(device, (dev) =>
+      AutoModelForVision2Seq.from_pretrained(m.repo, { dtype: m.dtype, device: dev, progress_callback: progressCb(m.label) }));
+    return { processor, model, dispose: () => model.dispose() };
+  });
+}
+
+/** Descreve/responde sobre uma imagem. `image` pode ser Blob/File ou RawImage. */
+export async function askImage(image, prompt, { maxTokens = 400, highRes = false, onToken } = {}) {
+  const { processor, model } = await getVLM();
+  const img = image instanceof RawImage ? image : await RawImage.fromBlob(image);
+  const messages = [{ role: 'user', content: [{ type: 'image' }, { type: 'text', text: prompt }] }];
+  const text = processor.apply_chat_template(messages, { add_generation_prompt: true });
+  const inputs = await processor(text, [img], { do_image_splitting: highRes });
+  let full = '';
+  const stop = (llmStop = new InterruptableStoppingCriteria());
+  const streamer = new TextStreamer(processor.tokenizer, {
+    skip_prompt: true, skip_special_tokens: true,
+    callback_function: (t) => { full += t; onToken?.(t, full); },
+  });
+  await model.generate({ ...inputs, max_new_tokens: maxTokens, do_sample: false, streamer, stopping_criteria: stop });
+  return full.trim();
+}
+
+export async function getASR(key = 'asr') {
+  const m = MODELS[key];
+  return load(key, () => pipeline('automatic-speech-recognition', m.repo, {
+    dtype: m.dtype, device: 'wasm', progress_callback: progressCb(m.label),
+  }));
+}
+
+/** Decodifica um Blob/File de áudio para Float32 mono 16 kHz. */
+export async function decodeAudio(blob) {
+  const ctx = new AudioContext({ sampleRate: 16000 });
+  try {
+    const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+    if (buf.numberOfChannels === 1) return buf.getChannelData(0);
+    const a = buf.getChannelData(0), b = buf.getChannelData(1), mono = new Float32Array(a.length);
+    for (let i = 0; i < a.length; i++) mono[i] = (a[i] + b[i]) / 2;
+    return mono;
+  } finally { ctx.close(); }
+}
+
+export async function transcribe(blob, { language = 'portuguese', modelKey = 'asr' } = {}) {
+  const asr = await getASR(modelKey);
+  const audio = await decodeAudio(blob);
+  const out = await asr(audio, { language, task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 });
+  return out.text.trim();
+}
+
+// =====================================================================
+// 3) VISÃO — CLIP (zero-shot + embeddings) e DETR (objetos)
+// =====================================================================
+export async function getZeroShot() {
+  const m = MODELS.clip;
+  return load('clip-zs', () => pipeline('zero-shot-image-classification', m.repo, {
+    dtype: m.dtype, device: 'wasm', progress_callback: progressCb(m.label),
+  }));
+}
+
+/** Classifica `image` (RawImage/Blob/URL) entre `labels`. Retorna [{label, score}] ordenado. */
+export async function zeroShot(image, labels, template = '{}') {
+  const clf = await getZeroShot();
+  const input = image instanceof Blob ? await RawImage.fromBlob(image) : image;
+  return clf(input, labels, { hypothesis_template: template });
+}
+
+async function getClipVision() {
+  const m = MODELS.clip;
+  return load('clip-vis', async () => {
+    const processor = await AutoProcessor.from_pretrained(m.repo);
+    const model = await CLIPVisionModelWithProjection.from_pretrained(m.repo, {
+      dtype: m.dtype, device: 'wasm', progress_callback: progressCb(m.label),
+    });
+    return { processor, model, dispose: () => model.dispose() };
+  });
+}
+
+/** Vetor (normalizado) da imagem — base da detecção de anomalias "few-shot". */
+export async function imageEmbedding(image) {
+  const { processor, model } = await getClipVision();
+  const img = image instanceof Blob ? await RawImage.fromBlob(image) : image;
+  const { image_embeds } = await model(await processor(img));
+  const v = Array.from(image_embeds.data);
+  const n = Math.hypot(...v) || 1;
+  return v.map((x) => x / n);
+}
+
+export async function getDetector() {
+  const m = MODELS.detr;
+  return load('detr', () => pipeline('object-detection', m.repo, {
+    dtype: m.dtype, device: 'wasm', progress_callback: progressCb(m.label),
+  }));
+}
+
+/** [{label, score, box:{xmin,ymin,xmax,ymax}}] */
+export async function detectObjects(image, threshold = 0.6) {
+  const det = await getDetector();
+  const input = image instanceof Blob ? await RawImage.fromBlob(image) : image;
+  return det(input, { threshold });
+}
+
+// =====================================================================
+// 4) EMBEDDINGS de texto (busca semântica na base de conhecimento)
+// =====================================================================
+export async function getEmbedder() {
+  const m = MODELS.embed;
+  return load('embed', () => pipeline('feature-extraction', m.repo, {
+    dtype: m.dtype, device: 'wasm', progress_callback: progressCb(m.label),
+  }));
+}
+
+/** kind: 'query' | 'passage' (exigido pelo E5). */
+export async function embedTexts(texts, kind = 'passage') {
+  const ext = await getEmbedder();
+  const out = await ext(texts.map((t) => `${kind}: ${t}`), { pooling: 'mean', normalize: true });
+  return out.tolist();
+}
