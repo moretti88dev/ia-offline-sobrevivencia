@@ -6,6 +6,7 @@ import { initChat } from './tabs/chat.js';
 import { initMulti } from './tabs/multimodal.js';
 import { initAnomaly } from './tabs/anomaly.js';
 import { initOcr } from './tabs/ocr.js';
+import { initCyber } from './tabs/cyber.js';
 import { initTranslate } from './tabs/translate.js';
 import { initKnowledge } from './tabs/knowledge.js';
 import { initSystem } from './tabs/system.js';
@@ -72,5 +73,5 @@ modelStatus().then((st) => { if (st.llmLarge) $('#model-select').value = 'llmLar
 
 // ---- Inicialização ----
 await kb.init().catch((e) => toast('Falha ao carregar a base: ' + e.message));
-initChat(); initMulti(); initAnomaly(); initOcr(); initTranslate(); initKnowledge(); initSystem();
+initChat(); initMulti(); initAnomaly(); initOcr(); initTranslate(); initCyber(); initKnowledge(); initSystem();
 showTab(location.hash.slice(1) || 'chat');

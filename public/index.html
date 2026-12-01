@@ -25,6 +25,7 @@
 
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button role="tab" data-tab="chat" aria-selected="true">Chat</button>
+    <button role="tab" data-tab="cy" aria-selected="false">Cyber · GPU</button>
     <button role="tab" data-tab="multi" aria-selected="false">Multimodal</button>
     <button role="tab" data-tab="anom" aria-selected="false">Anomalias</button>
     <button role="tab" data-tab="tr" aria-selected="false">Tradutor</button>
@@ -85,6 +86,53 @@
           <div class="composer-row">
             <textarea id="chat-input" rows="2" placeholder="Digite sua pergunta… (Enter envia, Shift+Enter quebra linha)"></textarea>
             <button type="submit" class="btn primary" id="chat-send">Enviar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============ CYBER · GPU ============ -->
+      <section class="panel" id="tab-cy" hidden>
+        <div class="card">
+          <div class="row wrap">
+            <span class="chip" id="cy-status">…</span>
+            <span class="chip" id="cy-gpu">…</span>
+          </div>
+          <div class="row wrap">
+            <label class="check">Modelo <select id="cy-model"></select></label>
+            <button type="button" class="btn small primary" id="cy-load">Carregar na GPU</button>
+            <button type="button" class="btn small" id="cy-unload">Descarregar</button>
+            <label class="check">Modo <select id="cy-mode"></select></label>
+            <label class="check" id="cy-think-wrap" hidden><input type="checkbox" id="cy-think"> Raciocínio profundo (mais lento)</label>
+          </div>
+          <p class="hint" id="cy-about"></p>
+          <details>
+            <summary>Parâmetros</summary>
+            <div class="row wrap">
+              <label class="check">Temperature <input type="range" id="cy-temp" min="0" max="1.5" step="0.1" value="0.3"> <output id="cy-temp-v"></output></label>
+              <label class="check">Top K <input type="range" id="cy-topk" min="1" max="100" step="1" value="40"> <output id="cy-topk-v"></output></label>
+              <label class="check">Máx. tokens <input type="range" id="cy-max" min="256" max="4096" step="128" value="1536"> <output id="cy-max-v"></output></label>
+            </div>
+          </details>
+        </div>
+        <div class="chat-log" id="cy-log" aria-live="polite">
+          <div class="empty">
+            <h2>Cibersegurança, OSINT, redes e AppSec com modelos grandes na GPU.</h2>
+            <p>Para uso defensivo e em ambientes autorizados (auditoria, pentest com escopo, CTF, estudo). Funciona sem internet: o modelo não consulta sites, então confira CVEs, versões e comandos antes de aplicar.</p>
+            <div class="suggest" id="cy-suggest"></div>
+          </div>
+        </div>
+        <form class="composer" id="cy-form">
+          <div class="composer-opts">
+            <label class="btn small" for="cy-file">📎 Anexar log/código/config</label>
+            <input type="file" id="cy-file" hidden accept=".txt,.log,.md,.json,.xml,.yml,.yaml,.csv,.conf,.cfg,.ini,.js,.mjs,.ts,.py,.php,.java,.go,.rs,.c,.h,.cpp,.cs,.rb,.sh,.ps1,.sql,.html,.css,.tf,.dockerfile">
+            <span class="hint" id="cy-attach-name"></span>
+            <button type="button" class="btn small" id="cy-detach">Remover anexo</button>
+            <textarea id="cy-attach-text" hidden></textarea>
+            <button type="button" class="btn small" id="cy-new">Nova conversa</button>
+          </div>
+          <div class="composer-row">
+            <textarea id="cy-input" rows="3" placeholder="Cole um log, trecho de código ou faça sua pergunta… (Enter envia, Shift+Enter quebra linha)"></textarea>
+            <button type="submit" class="btn primary" id="cy-send">Enviar</button>
           </div>
         </form>
       </section>

@@ -5,6 +5,7 @@ PÃ¡gina local de IA que roda **100% sem internet**, baseada nos exemplos 04 (t
 | Aba | O que faz | Modelo / pacote |
 |---|---|---|
 | **Chat** | Conversa com *temperature*, *top K*, mÃ¡x. tokens, streaming e botÃ£o Parar. OpÃ§Ã£o de usar a base de conhecimento (RAG) com as fontes citadas. | Gemma 3 1B ou Qwen2.5 0.5B (Transformers.js) |
+| **Cyber · GPU** | Chat com modelos grandes na GPU NVIDIA (RTX 3060 12 GB), em 5 modos: SOC/resposta a incidentes, OSINT, Redes, AppSec/revisão de código e cibersegurança geral. Anexa logs, código e configs. Streaming, raciocínio opcional e métricas de tok/s. | llama.cpp (CUDA) + Foundation-Sec 8B, Qwen3 8B, Qwen2.5-Coder 14B |
 | **Multimodal** | Imagem â†’ texto, Ã¡udio â†’ texto (+ pergunta sobre o Ã¡udio), cÃ¢mera e microfone. Traduz PTâ‡„EN com o LLM local, como no exemplo 05. | SmolVLM 256M, Whisper Base/Tiny |
 | **Anomalias** | 4 mÃ©todos: comparar com referÃªncia (pixels), aprender o â€œnormalâ€ (CLIP por regiÃµes, estilo PatchCore), semÃ¢ntico zero-shot (CLIP) e objetos (DETR). Mapa de calor, caixas e botÃ£o â€œExplicar com IAâ€. | CLIP ViT-B/32, DETR, JS puro |
 | **Tradutor** | Tradução offline entre 20 idiomas (PT, EN, ES, FR, DE, IT, RU, UK, AR, ZH, JA, KO, HI, TR, SW e mais). Texto longo por trechos, voz via Whisper, leitura em voz alta (se o sistema tiver voz local), frases de emergência e atalho a partir do OCR. A aba Multimodal também usa este tradutor. | NLLB-200 600M (Transformers.js) |
@@ -24,6 +25,29 @@ npm run models:full  # opcional: + Gemma 3 1B e Whisper Base (~+1 GB, total ~3,3
 npm run verify       # confere se tudo estÃ¡ em disco
 ```
 
+## Camada GPU (opcional, PC com NVIDIA)
+
+Os modelos acima (Transformers.js) são o **modo leve**: rodam em qualquer navegador, inclusive no celular. Para um PC com GPU NVIDIA há uma segunda camada, com modelos de 8–14 bilhões de parâmetros focados em segurança:
+
+```bash
+npm run gpu:setup       # llama.cpp CUDA + Foundation-Sec 8B + Qwen3 8B + Qwen2.5-Coder 14B (~19 GB)
+npm run gpu:setup:all   # inclui também o Coder 7B (para placas de 8 GB)
+node scripts/setup-gpu.mjs --only=sec   # só um modelo
+```
+
+Na aba **Cyber · GPU**, escolha o modelo e clique em *Carregar na GPU*. O próprio servidor inicia o `llama-server` (somente neste computador) e a página conversa com ele por `/gpu/*`, na mesma origem, então a CSP continua bloqueando qualquer saída para a internet.
+
+| Modelo | Arquivo | VRAM aprox. | Uso |
+|---|---|---|---|
+| Foundation-Sec 1.1 8B Instruct (Cisco) | 4,9 GB | ~6 GB | SOC, MITRE ATT&CK, CVE/CWE, resposta a incidentes |
+| Qwen3 8B | 5,0 GB | ~7 GB | Redes, OSINT, logs, planejamento (com modo de raciocínio) |
+| Qwen2.5-Coder 14B | 9,0 GB | ~11 GB | AppSec, revisão de código, Sigma/YARA/Semgrep |
+| Qwen2.5-Coder 7B | 4,7 GB | ~6 GB | Versão leve do anterior (8 GB de VRAM) |
+
+Só um modelo fica na GPU por vez. Requer driver NVIDIA recente (CUDA 12.4+) e `curl` + `tar` (já vêm no Windows 10/11). Os arquivos ficam em `gpu/` (fora do Git). Licenças: Qwen (Apache-2.0); Foundation-Sec segue a licença do Cisco Foundation AI (veja o cartão do modelo); llama.cpp (MIT).
+
+> Uso defensivo e em ambientes autorizados. Os modelos não têm internet: não confie em CVEs, versões ou comandos sem conferir, e não use OSINT para perseguir pessoas.
+
 ## Uso (sem internet)
 
 ```bash
@@ -33,7 +57,7 @@ node server.mjs --host=0.0.0.0 --port=8080   # abre para outros aparelhos da red
 
 No Windows, dÃª dois cliques em `iniciar.bat`.
 
-**Para o equipamento isolado:** copie a pasta do projeto **sem** `node_modules` (sÃ³ precisa de Node.js 18+ instalado). `public/vendor` e `public/models` jÃ¡ tÃªm tudo.
+**Para o equipamento isolado:** (inclua também `gpu/` se for usar a camada GPU) copie a pasta do projeto **sem** `node_modules` (sÃ³ precisa de Node.js 18+ instalado). `public/vendor` e `public/models` jÃ¡ tÃªm tudo.
 
 Use `localhost` (ou HTTPS): cÃ¢mera e microfone sÃ³ funcionam em contexto seguro.
 

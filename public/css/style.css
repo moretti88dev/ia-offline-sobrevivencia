@@ -74,7 +74,7 @@ label.check select { width: auto; }
 .row.wrap { flex-wrap: wrap; }
 
 /* Chat */
-#tab-chat { display: flex; flex-direction: column; height: calc(100vh - 170px); min-height: 480px; }
+#tab-chat, #tab-cy { display: flex; flex-direction: column; height: calc(100vh - 170px); min-height: 480px; }
 .chat-log { flex: 1; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem; display: flex; flex-direction: column; gap: .9rem; }
 .empty { margin: auto; max-width: 560px; text-align: center; }
 .empty p { color: var(--muted); }
@@ -144,8 +144,16 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
   .grid2 { grid-template-columns: 1fr; }
   .chips { display: none; }
   .top .btn.icon { margin-left: auto; }
-  #tab-chat { height: auto; min-height: 70vh; }
+  #tab-chat, #tab-cy { height: auto; min-height: 70vh; }
   .chat-log { min-height: 50vh; }
   .brand span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Cyber · GPU */
+#tab-cy .card { margin-bottom: .8rem; }
+#tab-cy .composer-opts .btn { margin-left: 0; }
+#cy-new { margin-left: auto !important; }
+.msg .think { margin-bottom: .6rem; border: 1px dashed var(--line); border-radius: 8px; padding: .3rem .6rem; color: var(--muted); }
+.msg .think pre { white-space: pre-wrap; font: .78rem var(--mono); margin: .4rem 0; }
+.msg pre { overflow-x: auto; }

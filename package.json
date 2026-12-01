@@ -9,7 +9,9 @@
     "models": "node scripts/download-models.mjs",
     "models:full": "node scripts/download-models.mjs --full",
     "verify": "node scripts/verify.mjs",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "gpu:setup": "node scripts/setup-gpu.mjs",
+    "gpu:setup:all": "node scripts/setup-gpu.mjs --all"
   },
   "license": "MIT",
   "dependencies": {

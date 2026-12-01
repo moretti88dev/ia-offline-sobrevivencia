@@ -2,3 +2,4 @@ node_modules/
 public/models/
 *.part
 public/vendor/
+gpu/
