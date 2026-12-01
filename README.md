@@ -15,7 +15,23 @@ Página local de IA que roda **100% sem internet**, baseada nos exemplos 04 (tem
 
 Temas: escuro, claro (sol) e **noturno vermelho** (botão ◐ no topo).
 
-## Instalação (uma vez, com internet)
+## Instalação rápida pelo Release (Windows, sem instalar nada)
+
+Baixe os pacotes da página de [Releases](../../releases) e **extraia todos na mesma pasta** (todos criam `ia-offline/`):
+
+| Pacote | O que tem | Tamanho |
+|---|---|---|
+| `ia-offline-app-win64` | App, bibliotecas e Node portátil | ~60 MB |
+| `ia-offline-modelos-base` | Qwen 0,5B e Gemma 3 1B (chat) | ~1,2 GB |
+| `ia-offline-modelos-visao-voz` | Imagem, anomalias, OCR/voz e busca | ~0,6 GB |
+| `ia-offline-modelos-traducao-NC` | Tradutor NLLB-200 (**uso não comercial**) | ~0,7 GB |
+| `ia-offline-gpu-runtime-win64` | llama.cpp CUDA (camada GPU) | ~0,8 GB |
+
+Depois, dê dois cliques em `iniciar.bat`. Os modelos GGUF da camada GPU (5 a 9 GB cada) não vão no Release: rode `node scripts/setup-gpu.mjs` (ou copie a pasta `gpu/models`). Confira os arquivos com `SHA256SUMS.txt`. Licenças de cada modelo em [NOTICE-LICENCAS.md](NOTICE-LICENCAS.md).
+
+Para gerar esses pacotes você mesmo: `npm run release` (saída em `dist/`).
+
+## Instalação pelo código-fonte (uma vez, com internet)
 
 ```bash
 npm install
@@ -79,6 +95,7 @@ Use `localhost` (ou HTTPS): câmera e microfone só funcionam em contexto seguro
 - São modelos **pequenos**: podem errar, inventar detalhes e interpretar mal imagens/áudio (ex.: o SmolVLM erra posições e o Whisper erra palavras). Confira as fontes citadas no chat e use temperatura baixa (≤0,4) para procedimentos.
 - A detecção de anomalias é um **auxílio**, não um sistema de segurança certificado. Ajuste sensibilidade/limiar e confirme visualmente.
 - O conteúdo de primeiros socorros é geral e conservador; **não substitui treinamento nem atendimento profissional**. Revise os guias em `public/data/survival-kb.json` com especialistas do seu contexto antes de depender deles.
+- **NLLB-200 (aba Tradutor) é CC-BY-NC-4.0: somente uso não comercial.** Lista completa em [NOTICE-LICENCAS.md](NOTICE-LICENCAS.md).
 - Gemma 3 é distribuído sob os termos de uso do Gemma; Qwen2.5-0.5B (Apache-2.0), SmolVLM (Apache-2.0), Whisper (MIT), CLIP (MIT), DETR (Apache-2.0), multilingual-e5 (MIT).
 
 ## Pacotes usados (todos gratuitos / open source)

@@ -3,3 +3,4 @@ public/models/
 *.part
 public/vendor/
 gpu/
+dist/
