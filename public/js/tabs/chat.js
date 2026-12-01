@@ -1,8 +1,12 @@
+// ABA CHAT: conversa com o LLM local, com RAG opcional (base de conhecimento) e modo sobrevivência.
+// Fluxo de ask(): [busca RAG] -> monta mensagens (system + histórico + contexto + pergunta) -> chat() com streaming -> mostra fontes.
+
 import { chat, stopGeneration } from '../ai.js';
 import * as kb from '../kb.js';
 import { $, el, md, toast, genParams } from '../ui.js';
 import { showTab } from '../nav.js';
 
+// Prompt de sistema: define o papel e as regras do assistente. Modelos pequenos obedecem melhor a regras curtas, diretas e explícitas.
 const SYS_SURVIVAL = `Você é um assistente de sobrevivência e primeiros socorros que funciona totalmente offline.
 Responda SEMPRE em português do Brasil, de forma clara, objetiva e em passos curtos numerados quando for um procedimento.
 Priorize a segurança: comece pela ação mais urgente. Use SOMENTE as partes do CONTEXTO que respondem à pergunta e ignore o resto; se o contexto não cobrir a pergunta, diga que não tem certeza em vez de inventar. Não repita o contexto, não misture assuntos e não adicione tópicos que não foram perguntados.
@@ -28,6 +32,7 @@ function setBusy(on) {
   b.classList.toggle('stop', on);
 }
 
+// Só os 6 últimos itens do histórico vão ao modelo (modelos pequenos têm contexto curto); o contexto RAG vai só na pergunta atual, não no histórico.
 export async function ask(question) {
   if (busy || !question.trim()) return;
   setBusy(true);
@@ -39,6 +44,7 @@ export async function ask(question) {
   let hits = [];
   try {
     if ($('#use-rag').checked) {
+      // k=2: poucos trechos. Contexto demais confunde modelos pequenos e eles passam a misturar assuntos.
       try { hits = await kb.search(question, 2); } catch (e) { console.warn('RAG falhou', e); }
     }
     const survival = $('#persona-survival').checked;

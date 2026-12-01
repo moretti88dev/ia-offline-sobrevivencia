@@ -1,4 +1,9 @@
-// Detecção de anomalias em imagens — 4 métodos complementares, todos locais.
+// ABA ANOMALIAS: 4 métodos complementares, todos locais. Cada um é uma função runX() que lê a tela, calcula e mostra o veredito.
+//   diff     compara com uma foto de referência (pixels)                 -> vision.js, sem IA
+//   normal   aprende o "normal" de várias fotos (CLIP por região)         -> estilo PatchCore
+//   clip     compara com descrições em texto (zero-shot)                  -> CLIP
+//   objects  detecta e conta objetos conhecidos                           -> DETR
+// Importante: é um AUXÍLIO. Sempre confirme visualmente o resultado.
 import { RawImage, zeroShot, imageEmbedding, detectObjects, askImage, chat } from '../ai.js';
 import { blobToCanvas, canvasToBlob, pixelDiff, renderOverlay, drawBoxes, splitTiles, renderTileHeat } from '../vision.js';
 import { $, el, bindDrop, cameraCapture, setBusy, toast, genParams } from '../ui.js';
@@ -10,6 +15,7 @@ const HELP = {
   objects: 'Lista e localiza objetos conhecidos (80 classes COCO: pessoas, veículos, animais, mochilas…). Útil para contar pessoas e achar itens fora de lugar.',
 };
 
+// Estado do módulo: refs = imagens de referência; test = imagem inspecionada; bank = "memória" do normal já calculada (cache).
 let refs = [], test = null, last = null, bank = null;
 
 const mode = () => document.querySelector('input[name=anom-mode]:checked').value;
@@ -31,6 +37,7 @@ const details = (t) => { $('#anom-details').textContent = t; };
 const status = (t) => { $('#anom-details').textContent = t; };
 
 // ---------------- 1) Comparação com referência ----------------
+// MÉTODO 1: compara pixel a pixel (com compensação de exposição). Bom para câmera fixa: o que mudou entre antes e depois.
 async function runDiff() {
   if (!refs[0]) throw new Error('Envie a imagem de referência.');
   const refC = await blobToCanvas(refs[0], 640);
@@ -51,6 +58,7 @@ async function runDiff() {
 }
 
 // ---------------- 2) Aprender o "normal" (PatchCore leve com CLIP) ----------------
+// Embeddings normalizados: produto escalar = similaridade. Distância = 1 - similaridade. nnDist = distância ao vizinho mais próximo no "banco do normal".
 const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 const nnDist = (v, vecs) => { let best = 2; for (const u of vecs) { const d = 1 - cos(v, u); if (d < best) best = d; } return best; };
 
@@ -60,6 +68,8 @@ async function tileEmbeds(canvas, g, label) {
   return { tiles, vecs };
 }
 
+// MÉTODO 2: cada região da foto vira um vetor; se ele não se parece com NENHUMA região das fotos normais, é suspeita.
+// Calibração leave-one-image-out: cada foto normal é testada contra as outras; a maior distância vista define o limiar automático.
 async function runNormal() {
   if (!refs.length) throw new Error('Envie ao menos uma imagem do estado normal.');
   const g = +$('#pc-grid').value, key = `${g}|${refs.map((b) => b.size + b.type).join(',')}`;
@@ -73,6 +83,7 @@ async function runNormal() {
         const others = perImage.filter((_, j) => j !== k).flat();
         vecs.forEach((v) => { worst = Math.max(worst, nnDist(v, others)); });
       });
+      // O piso 0.1 evita limiar ~0 quando as fotos normais são quase idênticas (tudo viraria anomalia).
       bank.auto = Math.min(0.8, Math.max(0.1, worst * 1.15)); // piso: evita limiar ~0 quando as fotos normais são quase idênticas
       $('#pc-thr').value = bank.auto.toFixed(2); $('#pc-thr-v').textContent = bank.auto.toFixed(2);
       $('#pc-auto').textContent = `Limiar calibrado automaticamente com suas ${refs.length} imagens normais: ${bank.auto.toFixed(2)}.`;
@@ -89,6 +100,7 @@ async function runNormal() {
 }
 
 // ---------------- 3) CLIP semântico ----------------
+// MÉTODO 3: o CLIP diz quão bem a imagem combina com cada frase. Somamos a probabilidade das frases marcadas como anormais.
 async function runClip() {
   const normal = lines('#clip-normal'), anom = lines('#clip-anom');
   if (!normal.length || !anom.length) throw new Error('Informe descrições de normal e de anomalia.');
@@ -127,6 +139,7 @@ async function runObjects() {
   details(Object.entries(counts).map(([k, n]) => `${n}× ${k}`).join('\n'));
 }
 
+// Tabela método -> função. Evita um if/else gigante: RUN[mode()]() chama o método escolhido.
 const RUN = { diff: runDiff, normal: runNormal, clip: runClip, objects: runObjects };
 
 function applyMode() {

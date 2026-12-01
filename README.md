@@ -85,6 +85,10 @@ Use `localhost` (ou HTTPS): cÃ¢mera e microfone sÃ³ funcionam em contexto se
 
 `@huggingface/transformers` (inclui onnxruntime-web: WASM + WebGPU), `tesseract.js` + `tesseract.js-core` + `@tesseract.js-data/por` + `@tesseract.js-data/eng`, `pdfjs-dist`, `marked`, `dompurify`, `minisearch`, `idb-keyval`.
 
+## Para desenvolvedores
+
+Leia o [Guia do desenvolvedor](docs/GUIA-DEV.md): arquitetura, fluxos, receitas (nova aba, novo modelo, novo guia), glossário e solução de problemas. O código tem comentários em português explicando o porquê de cada parte.
+
 ## Estrutura
 
 ```

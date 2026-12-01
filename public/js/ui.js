@@ -1,16 +1,20 @@
-// Helpers de UI compartilhados.
+// HELPERS DE INTERFACE compartilhados por todas as abas (atalhos de DOM, markdown seguro, avisos, upload, câmera, microfone).
 import { marked } from '../vendor/marked/marked.esm.js';
 import DOMPurify from '../vendor/dompurify/purify.es.mjs';
 
+// $ e $$: atalhos para querySelector / querySelectorAll (como no jQuery). $$ já devolve um Array de verdade.
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+// Cria um elemento: el("button", { className: "btn", onclick: fn }, "Texto").
+// Usa createTextNode para os filhos de texto: é seguro contra XSS (nunca interpreta HTML).
 export function el(tag, props = {}, ...kids) {
   const n = Object.assign(document.createElement(tag), props);
   for (const k of kids.flat()) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
   return n;
 }
 
+// Markdown -> HTML. DOMPurify limpa o resultado: a resposta de um modelo NUNCA deve ir para innerHTML sem sanitizar.
 export function md(text) {
   return DOMPurify.sanitize(marked.parse(text, { breaks: true }));
 }
@@ -21,6 +25,7 @@ export function toast(msg, ms = 3200) {
   setTimeout(() => t.remove(), ms);
 }
 
+// Desabilita um botão e troca o texto enquanto uma tarefa roda; ao terminar, restaura o texto original.
 export function setBusy(btn, busy, busyText) {
   if (busy) { btn.dataset.label = btn.textContent; if (busyText) btn.textContent = busyText; }
   else if (btn.dataset.label) btn.textContent = btn.dataset.label;
@@ -28,6 +33,7 @@ export function setBusy(btn, busy, busyText) {
 }
 
 /** Liga um <input type=file> a uma zona de arrastar-e-soltar. */
+// Faz uma área aceitar arrastar-e-soltar E clique para escolher arquivo.
 export function bindDrop(zone, input, onFiles) {
   zone.addEventListener('click', (e) => { if (e.target === zone || e.target.closest('.drop-hint')) input.click(); });
   zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('over'); });
@@ -61,6 +67,7 @@ export async function cameraCapture() {
 }
 
 /** Grava áudio do microfone. */
+// Começa a gravar o microfone; devolve { stop() } que encerra e entrega o áudio como Blob. Só funciona em localhost ou HTTPS.
 export async function startRecording() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   const rec = new MediaRecorder(stream), parts = [];
@@ -77,6 +84,7 @@ export async function startRecording() {
 export const fmtBytes = (n) => (n > 1e9 ? `${(n / 1e9).toFixed(2)} GB` : `${(n / 1e6).toFixed(0)} MB`);
 
 /** Lê os parâmetros de geração dos sliders compartilhados. */
+// Lê temperature/topK/maxTokens/modelo dos controles da barra lateral (usados nas abas Chat e Multimodal).
 export function genParams() {
   return {
     temperature: parseFloat($('#temp').value),

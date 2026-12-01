@@ -1,4 +1,6 @@
-// Copia as bibliotecas JS/WASM de node_modules para public/vendor (servidas localmente, sem CDN).
+// Copia as bibliotecas JS/WASM de node_modules para public/vendor.
+// Por quê? O navegador não pode importar de node_modules, e não usamos CDN (o app precisa funcionar sem internet).
+// Rode com: npm run setup  (depois de npm install).
 import { cpSync, mkdirSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

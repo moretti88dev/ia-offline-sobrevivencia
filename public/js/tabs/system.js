@@ -1,3 +1,5 @@
+// ABA SISTEMA: diagnóstico do ambiente (GPU, threads, memória) e quais modelos estão em disco. Também libera RAM.
+
 import { MODELS } from '../config.js';
 import { detectDevice, modelStatus, loadedModels, release } from '../ai.js';
 import { $, el, fmtBytes } from '../ui.js';

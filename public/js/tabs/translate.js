@@ -1,4 +1,5 @@
-// Tradutor 100% offline: NLLB-200 (texto) + Whisper (voz) + Web Speech (leitura, se houver voz instalada no sistema).
+// ABA TRADUTOR 100% offline: NLLB-200 (texto, 20 idiomas) + Whisper (voz) + Web Speech (ler em voz alta, se houver voz local).
+// run() traduz por trechos para mostrar progresso e permitir parar; runId descarta resultados de traduções antigas (condição de corrida).
 import { LANGS, translate, transcribe, modelStatus } from '../ai.js';
 import { $, el, toast, setBusy, startRecording } from '../ui.js';
 import { showTab } from '../nav.js';
@@ -20,8 +21,10 @@ const PHRASES = [
 const BCP47 = { por: 'pt', eng: 'en', spa: 'es', fra: 'fr', deu: 'de', ita: 'it', rus: 'ru', ukr: 'uk', arb: 'ar', zho: 'zh', jpn: 'ja', kor: 'ko', hin: 'hi', tur: 'tr', swh: 'sw', pol: 'pl', nld: 'nl', heb: 'he', fas: 'fa', vie: 'vi' };
 const PLACEHOLDER = 'A tradução aparecerá aqui. Roda 100% no seu aparelho (NLLB-200).';
 
+// Estado: busy = traduzindo; cancel = pedido de parada; runId = número da execução atual; hasResult = existe tradução válida na tela.
 let busy = false, cancel = false, recorder = null, timer = null, runId = 0, ready = false, hasResult = false;
 
+// Usada por outras abas (ex.: OCR) para abrir o Tradutor já com um texto.
 export function sendToTranslate(text, src = 'por_Latn') {
   showTab('tr');
   $('#tr-src').value = src;

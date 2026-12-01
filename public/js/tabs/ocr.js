@@ -1,4 +1,5 @@
-// OCR local com Tesseract.js (worker, núcleo WASM e idiomas servidos de /vendor/tesseract).
+// ABA OCR: lê texto de fotos com Tesseract.js (worker, núcleo WASM e idiomas servidos de /vendor/tesseract).
+// O worker é reaproveitado entre leituras; só é recriado se o idioma mudar.
 import * as kb from '../kb.js';
 import { $, el, bindDrop, cameraCapture, setBusy, toast } from '../ui.js';
 import { sendToChat } from './chat.js';

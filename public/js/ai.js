@@ -1,4 +1,14 @@
-// Camada de IA 100% local: Transformers.js + ONNX Runtime Web carregados de /vendor, modelos de /models.
+// CAMADA DE IA DO NAVEGADOR (modo leve): tudo que usa modelos via Transformers.js + ONNX Runtime Web.
+//
+// Organização do arquivo (cada bloco = uma capacidade):
+//   1) Chat (LLM)        chat(), stopGeneration()
+//   2) Multimodal        askImage() (imagem->texto), transcribe() (áudio->texto)
+//   3) Tradução          translate() com NLLB-200
+//   4) Visão             zeroShot(), imageEmbedding(), detectObjects()
+//   5) Embeddings        embedTexts() (busca semântica)
+//
+// Regra de ouro: as abas (public/js/tabs/*) NUNCA usam o Transformers.js direto; chamam as funções daqui.
+// Assim a configuração offline e o cache de modelos ficam num só lugar.
 import * as T from '../vendor/transformers/transformers.min.js';
 import { MODELS } from './config.js';
 
@@ -6,9 +16,12 @@ const { env, pipeline, TextStreamer, InterruptableStoppingCriteria, AutoProcesso
   CLIPVisionModelWithProjection, RawImage } = T;
 
 // ---- Configuração offline: nenhuma requisição externa ----
+// Configuração OFFLINE: proíbe baixar modelos da internet e manda procurar tudo em /models/ (servido pelo nosso servidor).
+// Se um modelo não estiver em disco, dá erro em vez de tentar a rede.
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
 env.localModelPath = '/models/';
+// (a linha abaixo desliga o cache do navegador: os arquivos já estão no disco local, duplicar só gastaria espaço)
 env.useBrowserCache = false; // os arquivos já estão em disco, evita duplicar no Cache Storage
 env.backends.onnx.wasm.wasmPaths = {
   mjs: '/vendor/ort/ort-wasm-simd-threaded.asyncify.mjs',
@@ -17,11 +30,13 @@ env.backends.onnx.wasm.wasmPaths = {
 if (self.crossOriginIsolated) env.backends.onnx.wasm.numThreads = Math.min(navigator.hardwareConcurrency || 4, 8);
 
 export { RawImage };
+// bus: canal de eventos. A IA avisa ("loading", "progress") e main.js mostra a barra de carregamento, sem acoplar os dois arquivos.
 export const bus = new EventTarget();
 const emit = (type, detail) => bus.dispatchEvent(new CustomEvent(type, { detail }));
 
 // ---- Dispositivo ----
 let _device;
+// Descobre se há WebGPU (GPU no navegador). Se não houver, usa WASM (CPU): mais lento, mas funciona em qualquer lugar.
 export async function detectDevice() {
   if (_device) return _device;
   _device = 'wasm';
@@ -45,6 +60,8 @@ function progressCb(label) {
 
 // ---- Cache de modelos carregados (carregamento sob demanda) ----
 const cache = new Map();
+// Cache de modelos carregados. Guardamos a PROMESSA (não o modelo): se duas abas pedirem o mesmo modelo ao mesmo tempo,
+// o carregamento acontece uma vez só. Se falhar, a entrada é apagada para permitir nova tentativa.
 async function load(key, factory) {
   if (!cache.has(key)) {
     emit('loading', { key, on: true });
@@ -53,6 +70,7 @@ async function load(key, factory) {
   return cache.get(key);
 }
 /** Tenta o dispositivo preferido e, se falhar, recai em WASM (CPU). */
+// Tenta a GPU (WebGPU); se der erro, repete na CPU (WASM). O usuário não precisa saber.
 async function withFallback(prefer, build) {
   try { return await build(prefer); }
   catch (e) {
@@ -61,6 +79,7 @@ async function withFallback(prefer, build) {
     return build('wasm');
   }
 }
+// Descarrega um modelo da memória (botão "Liberar RAM" na aba Sistema).
 export async function release(key) {
   const p = cache.get(key);
   if (!p) return;
@@ -70,6 +89,7 @@ export async function release(key) {
 export function loadedModels() { return [...cache.keys()]; }
 
 // ---- Verifica quais modelos existem em disco ----
+// Faz um pedido HEAD (só cabeçalho, barato) para saber quais modelos existem em disco.
 export async function modelStatus() {
   const out = {};
   await Promise.all(Object.entries(MODELS).map(async ([key, m]) => {
@@ -93,6 +113,7 @@ export async function getLLM(key = 'llm') {
   });
 }
 
+// Objeto que permite INTERROMPER a geração em andamento (botão Parar).
 let llmStop = null;
 export function stopGeneration() { llmStop?.interrupt(); }
 
@@ -100,6 +121,10 @@ export function stopGeneration() { llmStop?.interrupt(); }
  * @param messages [{role, content}]
  * @param opts {temperature, topK, maxTokens, modelKey, onToken(textChunk, fullText)}
  */
+// Gera uma resposta do LLM com streaming (token a token).
+//   temperature  criatividade: 0 = sempre a resposta mais provável; alto = mais variada (e mais erros)
+//   topK         a cada passo, sorteia só entre os K tokens mais prováveis
+//   onToken      chamada a cada pedaço de texto, para a tela ir atualizando
 export async function chat(messages, { temperature = 0.7, topK = 20, maxTokens = 512, modelKey = 'llm', onToken } = {}) {
   const gen = await getLLM(modelKey);
   llmStop = new InterruptableStoppingCriteria();
@@ -109,11 +134,13 @@ export async function chat(messages, { temperature = 0.7, topK = 20, maxTokens =
     skip_special_tokens: true,
     callback_function: (t) => { full += t; onToken?.(t, full); },
   });
+  // Com temperature ~0 desligamos a amostragem (do_sample=false): resposta determinística.
   const sample = temperature > 0.01;
   await gen(messages, {
     max_new_tokens: maxTokens,
     do_sample: sample,
     ...(sample ? { temperature, top_k: Math.max(1, Math.round(topK)) } : {}),
+    // Penaliza repetição: modelos pequenos tendem a ficar em loop repetindo a mesma frase.
     repetition_penalty: 1.1,
     streamer,
     stopping_criteria: llmStop,
@@ -124,6 +151,7 @@ export async function chat(messages, { temperature = 0.7, topK = 20, maxTokens =
 // =====================================================================
 // 2) MULTIMODAL — imagem → texto (SmolVLM) e áudio → texto (Whisper)
 // =====================================================================
+// VLM = modelo de visão+linguagem (SmolVLM). Precisa de DOIS objetos: o processor (prepara a imagem/texto) e o model.
 async function getVLM() {
   const m = MODELS.vlm;
   return load('vlm', async () => {
@@ -160,6 +188,7 @@ export async function getASR(key = 'asr') {
 }
 
 /** Decodifica um Blob/File de áudio para Float32 mono 16 kHz. */
+// O Whisper espera áudio mono (1 canal) a 16 kHz. Aqui convertemos qualquer arquivo/gravação para esse formato.
 export async function decodeAudio(blob) {
   const ctx = new AudioContext({ sampleRate: 16000 });
   try {
@@ -171,6 +200,7 @@ export async function decodeAudio(blob) {
   } finally { ctx.close(); }
 }
 
+// Áudio -> texto (Whisper). chunk_length_s divide áudios longos em janelas de 30 s, com sobreposição (stride) para não cortar palavras.
 export async function transcribe(blob, { language = 'portuguese', modelKey = 'asr' } = {}) {
   const asr = await getASR(modelKey);
   const audio = await decodeAudio(blob);
@@ -181,6 +211,7 @@ export async function transcribe(blob, { language = 'portuguese', modelKey = 'as
 // =====================================================================
 // TRADUÇÃO offline — NLLB-200 (um único modelo, 200 idiomas)
 // =====================================================================
+// Idiomas do tradutor. A chave é o código do NLLB (ex.: por_Latn); "whisper" é o nome do mesmo idioma para o reconhecimento de voz.
 export const LANGS = {
   por_Latn: { name: 'Português', whisper: 'portuguese' },
   eng_Latn: { name: 'Inglês', whisper: 'english' },
@@ -268,6 +299,7 @@ async function getClipVision() {
 }
 
 /** Vetor (normalizado) da imagem — base da detecção de anomalias "few-shot". */
+// Embedding = a imagem transformada em uma lista de números que representa seu "significado". Imagens parecidas têm vetores parecidos.
 export async function imageEmbedding(image) {
   const { processor, model } = await getClipVision();
   const img = image instanceof Blob ? await RawImage.fromBlob(image) : image;
@@ -302,6 +334,7 @@ export async function getEmbedder() {
 }
 
 /** kind: 'query' | 'passage' (exigido pelo E5). */
+// O modelo E5 exige o prefixo "query: " ou "passage: " no texto; por isso o parâmetro kind.
 export async function embedTexts(texts, kind = 'passage') {
   const ext = await getEmbedder();
   const out = await ext(texts.map((t) => `${kind}: ${t}`), { pooling: 'mean', normalize: true });

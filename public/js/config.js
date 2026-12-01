@@ -1,5 +1,12 @@
-// Configuração central dos modelos. Usado pelo navegador E pelos scripts Node (download/verify).
-// tier: "core" = baixado por padrão | "full" = baixado com --full
+// CONFIGURAÇÃO CENTRAL DOS MODELOS.
+// Este arquivo é lido pelo NAVEGADOR e pelos scripts Node (download/verify): por isso é só dados, sem usar APIs do browser.
+// Para adicionar um modelo: crie uma entrada aqui e rode "npm run models" (ou "npm run gpu:setup" para a camada GPU).
+// Modelos do MODO LEVE (Transformers.js, rodam no navegador, inclusive no celular). Campos:
+//   label       nome mostrado na interface
+//   repo        repositório no Hugging Face (vira a pasta public/models/<repo>)
+//   dtype       precisão/quantização: q4 = 4 bits (menor e mais rápido), q8 = 8 bits. Pode ser por componente.
+//   components  quais arquivos .onnx baixar (um modelo pode ter vários: encoder, decoder, etc.)
+//   tier        "core" = baixado sempre; "full" = só com --full
 export const MODELS = {
   llm: {
     label: 'Qwen2.5 0.5B Instruct (chat / RAG)',
@@ -66,6 +73,7 @@ export const MODELS = {
   },
 };
 
+// Sufixo que cada dtype tem no NOME do arquivo .onnx (ex.: model_q4.onnx, encoder_model_quantized.onnx).
 export const DTYPE_SUFFIX = { q4: '_q4', q8: '_quantized', fp16: '_fp16', q4f16: '_q4f16', fp32: '' };
 
 // ---------------------------------------------------------------------
@@ -73,6 +81,7 @@ export const DTYPE_SUFFIX = { q4: '_q4', q8: '_quantized', fp16: '_fp16', q4f16:
 // Os modelos da pasta /models (Transformers.js) continuam sendo o modo leve (celular / consulta simples).
 // tier: "core" = baixado por padrão | "extra" = só com --all
 // ---------------------------------------------------------------------
+// O que significam ctx e kvq8: ctx = contexto em tokens; kvq8 = comprimir o cache de contexto para economizar VRAM.
 export const GPU = {
   llamaTag: 'b12500', // versão fixa do llama.cpp (build CUDA 12.4 para Windows)
   port: 8081,

@@ -1,3 +1,5 @@
+// ABA CONHECIMENTO: lista, busca e gerencia os guias e os documentos do usuário (a lógica de busca está em kb.js).
+
 import * as kb from '../kb.js';
 import { $, el, toast, setBusy } from '../ui.js';
 import { onShow } from '../nav.js';

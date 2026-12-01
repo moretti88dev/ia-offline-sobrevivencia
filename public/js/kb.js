@@ -1,21 +1,35 @@
-// Base de conhecimento local: guias embutidos + documentos do usuário (IndexedDB).
-// Busca híbrida: lexical (MiniSearch) + semântica (E5 multilíngue), combinadas por RRF.
+// BASE DE CONHECIMENTO LOCAL (usada pelo RAG do chat e pela aba Conhecimento).
+//
+// RAG = Retrieval-Augmented Generation: antes de perguntar ao modelo, BUSCAMOS trechos relevantes e os entregamos junto
+// com a pergunta. Isso reduz invenções, pois o modelo responde com base no texto recuperado.
+//
+// Busca HÍBRIDA, combinando dois métodos:
+//   - lexical (MiniSearch): acha palavras parecidas; rápido, ótimo para termos exatos
+//   - semântica (embeddings E5): acha o SENTIDO ("alguém se queima" encontra "Queimaduras")
+//   As duas listas são fundidas por RRF (Reciprocal Rank Fusion).
+//
+// Armazenamento: guias embutidos em public/data/survival-kb.json; documentos do usuário e embeddings ficam no IndexedDB.
 import MiniSearch from '../vendor/minisearch/index.js';
 import { get, set } from '../vendor/idb-keyval/index.js';
 import { embedTexts } from './ai.js';
 
+// Remove acentos e põe em minúsculas, para "água" e "agua" serem a mesma palavra na busca.
 const strip = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Stopwords: palavras comuns que não ajudam a busca.
 const STOP = new Set('de da do das dos a o as os e em um uma para por com que se na no nas nos ao como mais ou sem sobre'.split(' '));
 
 let builtin = [];
 let custom = [];
 let chunks = [];
 let mini = null;
+// Mapa trechoId -> vetor. Ele é salvo no IndexedDB para não recalcular a cada abertura.
 let embeddings = new Map(); // chunkId -> number[]
 let semanticReady = false;
 
+// Hash simples do texto: se o texto de um trecho mudar, o embedding antigo deixa de valer.
 const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
+// Quebra um documento em trechos de ~700 caracteres (por parágrafo/frase). Trechos pequenos => resultados de busca mais precisos.
 function chunkDoc(doc, max = 700) {
   const paras = doc.text.split(/\n{2,}|(?<=[.!?])\s+(?=[A-ZÀ-Ú0-9])/).map((p) => p.trim()).filter(Boolean);
   const out = [];
@@ -27,6 +41,7 @@ function chunkDoc(doc, max = 700) {
   return out.map((text, i) => ({ id: `${doc.id}#${i}`, docId: doc.id, title: doc.title, tags: (doc.tags || []).join(' '), text, custom: !!doc.custom }));
 }
 
+// Reconstrói o índice lexical. boost: acertar no título vale 3x, nas tags 2x.
 function rebuild() {
   chunks = [...builtin, ...custom].flatMap((d) => chunkDoc(d));
   mini = new MiniSearch({
@@ -54,6 +69,7 @@ export const docs = () => [...builtin.map((d) => ({ ...d, custom: false })), ...
 export const stats = () => ({ docs: builtin.length + custom.length, chunks: chunks.length, embedded: embeddings.size, semanticReady });
 
 /** Gera embeddings que faltam (precisa do modelo E5 em disco). */
+// Calcula embeddings dos trechos em lotes de 8 (o que dá progresso na tela) e guarda no IndexedDB. É lento só na primeira vez.
 export async function buildSemanticIndex(onProgress) {
   const missing = chunks.filter((c) => !embeddings.has(c.id));
   for (let i = 0; i < missing.length; i += 8) {
@@ -68,9 +84,12 @@ export async function buildSemanticIndex(onProgress) {
   semanticReady = true;
 }
 
+// Os vetores já vêm normalizados, então o produto escalar é igual à similaridade do cosseno.
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 
 /** Retorna [{id, docId, title, text, score}] */
+// Busca híbrida. RRF: cada método gera um ranking e cada item ganha 1/(60+posição) em cada um; somamos as pontuações.
+// Itens bem colocados nos DOIS rankings sobem ao topo, sem precisar comparar notas de escalas diferentes. 60 é a constante padrão do RRF.
 export async function search(query, k = 3) {
   const lexical = mini.search(query).slice(0, 20);
   const rank = new Map();

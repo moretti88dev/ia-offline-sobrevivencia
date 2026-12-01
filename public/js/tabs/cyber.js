@@ -1,9 +1,13 @@
-// Aba "Cyber · GPU": chat com modelos grandes rodando em llama.cpp (CUDA) via proxy local /gpu/*.
-// Foco: cibersegurança, OSINT, redes e segurança de aplicações. Uso defensivo / ambientes autorizados.
+// ABA CYBER · GPU: chat com modelos grandes rodando no llama.cpp (CUDA) pela API local /gpu/*.
+// Foco: cibersegurança, OSINT, redes e AppSec, em uso defensivo/autorizado.
+//
+// Diferença para a aba Chat: aqui o modelo NÃO roda no navegador; o servidor (server.mjs) o executa na GPU e este arquivo
+// conversa com ele via fetch com streaming (SSE: linhas "data: {...}" que chegam aos poucos).
 import { GPU } from '../config.js';
 import { $, el, md, toast } from '../ui.js';
 import { onShow } from '../nav.js';
 
+// Regras comuns a todos os modos: idioma, postura defensiva/autorizada e honestidade (não inventar CVE/versão).
 const BASE = `Você é um assistente sênior de segurança da informação que funciona 100% offline.
 Responda em português do Brasil, de forma técnica, precisa e organizada (títulos curtos, listas, blocos de código quando útil).
 Pressuponha que o usuário é um profissional atuando em ambiente AUTORIZADO (defesa, auditoria, pentest com escopo, CTF, pesquisa ou estudo).
@@ -11,6 +15,7 @@ Priorize detecção, mitigação e correção; ao descrever técnicas ofensivas,
 Se o pedido for claramente contra alvo sem autorização (invasão, vigilância ou fraude contra terceiros), recuse brevemente e ofereça a alternativa defensiva ou de laboratório.
 Se não tiver certeza ou não souber, diga isso. Nunca invente CVEs, números de versão, hashes ou fontes; indique o que precisa ser verificado.`;
 
+// Modos = prompts de sistema especializados. Para criar um novo modo, basta adicionar uma entrada (label, sys, ex) aqui.
 export const MODES = {
   soc: {
     label: 'SOC / Resposta a incidentes',
@@ -47,6 +52,7 @@ const api = (path, body) => fetch(path, body ? { method: 'POST', headers: { 'Con
   return j;
 });
 
+// Consulta /api/gpu/status e atualiza a tela (modelo carregado, VRAM, modelos disponíveis).
 async function refresh() {
   try { status = await api('/api/gpu/status'); } catch { status = null; }
   const sel = $('#cy-model');
@@ -99,6 +105,8 @@ function setBusy(on) {
   $('#cy-send').classList.toggle('stop', on);
 }
 
+// Envia a pergunta ao modelo e lê a resposta em streaming.
+// Detalhes: anexo vai dentro da mensagem; Qwen3 recebe /no_think para pular o raciocínio; o AbortController cancela a geração (botão Parar).
 async function ask(text) {
   if (busy || !text.trim()) return;
   if (!status?.running) { toast('Carregue um modelo na GPU primeiro.'); return; }
@@ -127,6 +135,7 @@ async function ask(text) {
       }),
     });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
+    // Lê o corpo da resposta aos pedaços. "buf" junta bytes até formar linhas completas, pois um evento pode chegar partido ao meio.
     const reader = r.body.getReader(), dec = new TextDecoder();
     let buf = '';
     const render = () => {

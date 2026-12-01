@@ -1,4 +1,5 @@
-// Equivalente ao exemplo-05 (multimodal), porém 100% local: SmolVLM p/ imagem, Whisper p/ áudio, Qwen p/ tradução e raciocínio.
+// ABA MULTIMODAL (equivalente ao exemplo-05, porém offline): imagem -> texto (SmolVLM) e áudio -> texto (Whisper).
+// A pergunta pode ser traduzida PT->EN antes de ir ao modelo de imagem (que entende melhor inglês) e a resposta volta EN->PT.
 import { askImage, transcribe, chat, stopGeneration, translate, modelStatus } from '../ai.js';
 import * as kb from '../kb.js';
 import { $, el, bindDrop, cameraCapture, startRecording, setBusy, toast, genParams } from '../ui.js';
@@ -20,6 +21,7 @@ const llmText = (system, user, extra = {}) =>
 
 // Tradução: usa o NLLB (dedicado) se estiver em disco; senão recai no LLM de chat.
 let nllbOk;
+// mt = machine translation. Usa o NLLB se estiver em disco; senão cai no LLM de chat como plano B.
 async function mt(text, src, tgt, llmSystem, onPartial) {
   nllbOk ??= (await modelStatus()).nllb;
   if (nllbOk) return translate(text, src, tgt, { onProgress: onPartial });
@@ -69,6 +71,7 @@ async function run() {
   }
 }
 
+// Escolhe o Whisper Base (melhor em português) se estiver baixado; senão o Tiny.
 async function bestAsr() {
   try { const r = await fetch('/models/onnx-community/whisper-base/config.json', { method: 'HEAD' }); if (r.ok) return 'asrBase'; } catch { /* usa tiny */ }
   return 'asr';

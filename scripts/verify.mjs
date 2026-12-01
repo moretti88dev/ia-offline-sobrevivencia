@@ -1,4 +1,5 @@
-// Confere se tudo que o app precisa está em disco (rode antes de levar para o ambiente sem rede).
+// Confere se tudo que o app precisa está em disco. Rode ANTES de levar o projeto para o ambiente sem rede: npm run verify.
+// Sai com código 1 se faltar algo obrigatório (modelos "full" ausentes são só avisos).
 import { existsSync, statSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

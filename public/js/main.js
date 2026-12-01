@@ -1,3 +1,7 @@
+// PONTO DE ENTRADA do app (carregado pelo index.html).
+// Liga as partes: abas, tema, barra de carregamento, chips de status e a inicialização de cada aba.
+// Cada aba mora em public/js/tabs/<nome>.js e expõe uma função initX() chamada no final deste arquivo.
+
 import { bus, detectDevice, modelStatus } from './ai.js';
 import * as kb from './kb.js';
 import { $, $$, toast } from './ui.js';
@@ -15,6 +19,7 @@ import { initSystem } from './tabs/system.js';
 $$('.tabs [role=tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
 // ---- Tema: escuro → claro → noturno vermelho ----
+// O tema escolhido fica no localStorage. Dentro de try/catch porque o navegador pode bloquear o armazenamento (modo privado).
 const themes = ['dark', 'light', 'red'];
 const setTheme = (t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t); } catch { /* ignore */ } };
 try { setTheme(localStorage.getItem('theme') || 'dark'); } catch { /* ignore */ }
@@ -32,6 +37,7 @@ for (const [id, out] of [['temp', 'temp-v'], ['topk', 'topk-v'], ['maxtok', 'max
 // ---- Barra de carregamento de modelos ----
 const bar = $('#loadbar'), fill = $('#loadfill'), txt = $('#loadtext');
 let active = 0;
+// Barra de carregamento: o contador "active" permite vários modelos carregando ao mesmo tempo.
 bus.addEventListener('loading', (e) => {
   active += e.detail.on ? 1 : -1;
   bar.hidden = active <= 0;
@@ -53,6 +59,8 @@ function updNet() {
 }
 addEventListener('online', updNet); addEventListener('offline', updNet); updNet();
 
+// Chip "Externas": conta recursos carregados de OUTRA origem. O correto é 0.
+// Antivírus (ex.: Kaspersky) injetam scripts na página e podem aparecer aqui; passe o mouse no chip para ver de onde vêm.
 function updExternal() {
   const ext = performance.getEntriesByType('resource').filter((r) => {
     try { return new URL(r.name).origin !== location.origin && !r.name.startsWith('blob:') && !r.name.startsWith('data:'); } catch { return false; }
@@ -72,6 +80,7 @@ detectDevice().then((d) => {
 modelStatus().then((st) => { if (st.llmLarge) $('#model-select').value = 'llmLarge'; });
 
 // ---- Inicialização ----
+// "await" no topo do arquivo (top-level await) funciona porque este é um módulo ES (type="module").
 await kb.init().catch((e) => toast('Falha ao carregar a base: ' + e.message));
 initChat(); initMulti(); initAnomaly(); initOcr(); initTranslate(); initCyber(); initKnowledge(); initSystem();
 showTab(location.hash.slice(1) || 'chat');

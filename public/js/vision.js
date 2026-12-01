@@ -1,5 +1,7 @@
-// Utilitários de visão computacional em JS puro (sem rede): comparação de pixels, regiões, mapas de calor.
+// VISÃO COMPUTACIONAL EM JS PURO (sem IA e sem rede): comparar imagens, achar regiões diferentes e desenhar resultados.
+// Usado pela aba Anomalias. Funções que recebem/devolvem <canvas> para facilitar o desenho na tela.
 
+// Converte um arquivo de imagem em canvas, reduzindo para no máximo maxSide pixels (menos pixels = análise mais rápida). forceSize obriga um tamanho exato.
 export async function blobToCanvas(blob, maxSide = 640, forceSize) {
   const bmp = await createImageBitmap(blob);
   let w, h;
@@ -18,6 +20,8 @@ export async function blobToCanvas(blob, maxSide = 640, forceSize) {
 
 export const canvasToBlob = (c, type = 'image/jpeg', q = 0.92) => new Promise((r) => c.toBlob(r, type, q));
 
+// Suavização (blur) por média em caixa, usando soma acumulada: custo O(n) independente do raio.
+// Suavizar antes de comparar evita que ruído de câmera e pequenas vibrações virem "anomalias".
 function boxBlur(src, w, h, r) {
   if (r < 1) return src;
   const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
@@ -51,12 +55,14 @@ function channels(canvas) {
 
 const mean = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length; };
 
+// Mediana: valor do meio. Ao contrário da média, quase não é afetada por valores extremos (as próprias anomalias).
 function median(a) {
   const s = Float32Array.from(a).sort();
   return s[s.length >> 1];
 }
 
 /** Componentes conectados (4-vizinhos) de uma máscara binária. */
+// Agrupa pixels vizinhos marcados em "regiões" (flood fill iterativo com pilha: não estoura a pilha de chamadas em imagens grandes). Descarta regiões menores que minArea.
 export function regionsFromMask(mask, w, h, minArea) {
   const seen = new Uint8Array(w * h), regions = [], stack = [];
   for (let s = 0; s < mask.length; s++) {
@@ -99,6 +105,7 @@ export function pixelDiff(refCanvas, testCanvas, { sensitivity = 60, blur = 3, m
   const med = median(heat);
   const dev = new Float32Array(heat.length);
   for (let i = 0; i < heat.length; i++) dev[i] = Math.abs(heat[i] - med);
+  // Piso de ruído estatístico: mediana + 4 x MAD (desvio absoluto mediano). O limiar nunca fica abaixo disso, mesmo com sensibilidade alta.
   const noiseFloor = med + 4 * 1.4826 * median(dev);
   const threshold = Math.max(0.3 - 0.0028 * sensitivity, noiseFloor);
   const mask = new Uint8Array(heat.length);
@@ -109,6 +116,7 @@ export function pixelDiff(refCanvas, testCanvas, { sensitivity = 60, blur = 3, m
 }
 
 /** Desenha imagem base + mapa de calor + caixas em um novo canvas. */
+// Desenha a imagem, o mapa de calor (vermelho translúcido onde a diferença passa do limiar) e as caixas das regiões.
 export function renderOverlay(base, { heat, w, h, threshold, regions } = {}, { showHeat = true, color = '255,64,32' } = {}) {
   const out = document.createElement('canvas');
   out.width = base.width; out.height = base.height;
@@ -151,6 +159,7 @@ export function drawBoxes(ctx, boxes, color = '255,64,32', labelOf) {
 }
 
 /** Divide o canvas em grade g×g. */
+// Corta o canvas numa grade g x g. Cada pedaço (tile) é analisado separadamente pela IA para localizar ONDE está a anomalia.
 export function splitTiles(canvas, g) {
   const tw = Math.floor(canvas.width / g), th = Math.floor(canvas.height / g), tiles = [];
   for (let j = 0; j < g; j++) {

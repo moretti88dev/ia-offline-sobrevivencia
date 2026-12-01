@@ -1,6 +1,7 @@
 // Baixa os modelos do Hugging Face para public/models (precisa de internet UMA vez).
 // Uso: node scripts/download-models.mjs [--full] [--only=llm,vlm]
-// É retomável: arquivos já completos são pulados.
+// É retomável: arquivos completos são pulados e downloads parciais continuam de onde pararam.
+// Usamos curl em vez de fetch do Node porque o fetch falha em redes com inspeção TLS (certificado do sistema não é usado).
 import { existsSync, mkdirSync, statSync, renameSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,7 @@ const full = args.includes('--full');
 const only = (args.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const KNOWN = /_(q4f16|q4|bnb4|fp16|int8|uint8|quantized)$/;
 
+// Decide se um arquivo do repositório deve ser baixado: configs/tokenizers sempre; .onnx só do componente e do dtype configurados (evita baixar 10 variantes do mesmo modelo).
 function wanted(model, path) {
   if (!path.startsWith('onnx/')) {
     return /\.(json|txt|model|jinja)$/.test(path) && !/^(README|\.git)/.test(path);
