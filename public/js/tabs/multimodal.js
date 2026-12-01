@@ -1,5 +1,5 @@
 // Equivalente ao exemplo-05 (multimodal), porém 100% local: SmolVLM p/ imagem, Whisper p/ áudio, Qwen p/ tradução e raciocínio.
-import { askImage, transcribe, chat, stopGeneration } from '../ai.js';
+import { askImage, transcribe, chat, stopGeneration, translate, modelStatus } from '../ai.js';
 import * as kb from '../kb.js';
 import { $, el, bindDrop, cameraCapture, startRecording, setBusy, toast, genParams } from '../ui.js';
 import { sendToChat } from './chat.js';
@@ -18,6 +18,14 @@ function setFile(f) { file = f; preview(); }
 const llmText = (system, user, extra = {}) =>
   chat([{ role: 'system', content: system }, { role: 'user', content: user }], { ...genParams(), temperature: 0, maxTokens: 400, ...extra });
 
+// Tradução: usa o NLLB (dedicado) se estiver em disco; senão recai no LLM de chat.
+let nllbOk;
+async function mt(text, src, tgt, llmSystem, onPartial) {
+  nllbOk ??= (await modelStatus()).nllb;
+  if (nllbOk) return translate(text, src, tgt, { onProgress: onPartial });
+  return llmText(llmSystem, text, { onToken: onPartial && ((_t, full) => onPartial(full)) });
+}
+
 async function run() {
   const out = $('#multi-out'), q = $('#multi-q').value.trim(), tr = $('#multi-tr').checked;
   if (!file) { toast('Escolha uma imagem ou áudio primeiro.'); return; }
@@ -26,14 +34,14 @@ async function run() {
   try {
     if (file.type.startsWith('image')) {
       let prompt = q || 'Describe this image in detail. Point out anything unusual, damaged, dangerous or out of place.';
-      if (q && tr) { out.textContent = 'Traduzindo pergunta…'; prompt = await llmText('Translate the user text from Portuguese to English. Output ONLY the translation.', q); }
+      if (q && tr) { out.textContent = 'Traduzindo pergunta…'; prompt = await mt(q, 'por_Latn', 'eng_Latn', 'Translate the user text from Portuguese to English. Output ONLY the translation.'); }
       out.textContent = 'Analisando imagem…';
       const en = await askImage(file, prompt, { highRes: $('#multi-hires').checked, onToken: (_t, full) => { out.textContent = full; } });
       lastResult = en;
       if (tr && en) {
         out.textContent = 'Traduzindo resposta…';
-        lastResult = await llmText('Traduza o texto do usuário do inglês para o português do Brasil. Responda SOMENTE com a tradução.', en,
-          { onToken: (_t, full) => { out.textContent = full; } });
+        lastResult = await mt(en, 'eng_Latn', 'por_Latn', 'Traduza o texto do usuário do inglês para o português do Brasil. Responda SOMENTE com a tradução.',
+          (p) => { out.textContent = p; });
       }
       out.textContent = lastResult;
     } else {

@@ -50,6 +50,13 @@ export const MODELS = {
     components: ['model'],
     tier: 'core',
   },
+  nllb: {
+    label: 'NLLB-200 600M (tradutor offline, 200 idiomas)',
+    repo: 'Xenova/nllb-200-distilled-600M',
+    dtype: 'q8',
+    components: ['encoder_model', 'decoder_model_merged'],
+    tier: 'core',
+  },
   embed: {
     label: 'Multilingual E5 Small (busca semântica PT)',
     repo: 'Xenova/multilingual-e5-small',

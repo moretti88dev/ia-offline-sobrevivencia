@@ -179,6 +179,67 @@ export async function transcribe(blob, { language = 'portuguese', modelKey = 'as
 }
 
 // =====================================================================
+// TRADUÇÃO offline — NLLB-200 (um único modelo, 200 idiomas)
+// =====================================================================
+export const LANGS = {
+  por_Latn: { name: 'Português', whisper: 'portuguese' },
+  eng_Latn: { name: 'Inglês', whisper: 'english' },
+  spa_Latn: { name: 'Espanhol', whisper: 'spanish' },
+  fra_Latn: { name: 'Francês', whisper: 'french' },
+  deu_Latn: { name: 'Alemão', whisper: 'german' },
+  ita_Latn: { name: 'Italiano', whisper: 'italian' },
+  rus_Cyrl: { name: 'Russo', whisper: 'russian' },
+  ukr_Cyrl: { name: 'Ucraniano', whisper: 'ukrainian' },
+  arb_Arab: { name: 'Árabe', whisper: 'arabic' },
+  zho_Hans: { name: 'Chinês (simplif.)', whisper: 'chinese' },
+  jpn_Jpan: { name: 'Japonês', whisper: 'japanese' },
+  kor_Hang: { name: 'Coreano', whisper: 'korean' },
+  hin_Deva: { name: 'Hindi', whisper: 'hindi' },
+  tur_Latn: { name: 'Turco', whisper: 'turkish' },
+  swh_Latn: { name: 'Suaíli', whisper: 'swahili' },
+  pol_Latn: { name: 'Polonês', whisper: 'polish' },
+  nld_Latn: { name: 'Holandês', whisper: 'dutch' },
+  heb_Hebr: { name: 'Hebraico', whisper: 'hebrew' },
+  fas_Arab: { name: 'Persa', whisper: 'persian' },
+  vie_Latn: { name: 'Vietnamita', whisper: 'vietnamese' },
+};
+
+export async function getTranslator() {
+  const m = MODELS.nllb;
+  return load('nllb', () => pipeline('translation', m.repo, {
+    dtype: m.dtype, device: 'wasm', progress_callback: progressCb(m.label),
+  }));
+}
+
+/** Divide o texto em trechos curtos (por linha/frase) para o NLLB, que é treinado em frases. */
+function splitForMT(text, max = 350) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim()) { out.push(''); continue; }
+    let cur = '';
+    for (const s of line.split(/(?<=[.!?;:。！？])\s+/)) {
+      if (cur && (cur + ' ' + s).length > max) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s;
+    }
+    if (cur) out.push(cur);
+  }
+  return out;
+}
+
+/** Traduz texto (qualquer tamanho). onProgress(parcial, i, n) é chamado a cada trecho. */
+export async function translate(text, src, tgt, { onProgress } = {}) {
+  if (src === tgt) return text;
+  const tr = await getTranslator();
+  const parts = splitForMT(text), res = [];
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) { res.push(''); continue; }
+    const [r] = await tr(parts[i], { src_lang: src, tgt_lang: tgt, max_new_tokens: 400, num_beams: 2, no_repeat_ngram_size: 4 });
+    res.push(r.translation_text.trim());
+    onProgress?.(res.join('\n'), i + 1, parts.length);
+  }
+  return res.join('\n');
+}
+
+// =====================================================================
 // 3) VISÃO — CLIP (zero-shot + embeddings) e DETR (objetos)
 // =====================================================================
 export async function getZeroShot() {

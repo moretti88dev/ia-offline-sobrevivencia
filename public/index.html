@@ -27,6 +27,7 @@
     <button role="tab" data-tab="chat" aria-selected="true">Chat</button>
     <button role="tab" data-tab="multi" aria-selected="false">Multimodal</button>
     <button role="tab" data-tab="anom" aria-selected="false">Anomalias</button>
+    <button role="tab" data-tab="tr" aria-selected="false">Tradutor</button>
     <button role="tab" data-tab="ocr" aria-selected="false">OCR</button>
     <button role="tab" data-tab="kb" aria-selected="false">Conhecimento</button>
     <button role="tab" data-tab="sys" aria-selected="false">Sistema</button>
@@ -106,7 +107,7 @@
             <label for="multi-q">Pergunta (opcional para áudio)</label>
             <textarea id="multi-q" rows="3" placeholder="Ex.: O que há de errado nesta imagem? / Resuma o que foi dito."></textarea>
             <div class="row wrap">
-              <label class="check"><input type="checkbox" id="multi-tr" checked> Traduzir pergunta/resposta (PT ⇄ EN) com LLM local</label>
+              <label class="check"><input type="checkbox" id="multi-tr" checked> Traduzir pergunta/resposta (PT ⇄ EN) offline</label>
               <label class="check"><input type="checkbox" id="multi-hires"> Alta resolução (mais lento)</label>
             </div>
             <button type="button" class="btn primary" id="multi-go">Analisar</button>
@@ -202,10 +203,47 @@ a photo of an injured person</textarea>
             <textarea id="ocr-out" rows="12" placeholder="O texto aparecerá aqui (editável)."></textarea>
             <div class="row wrap">
               <button type="button" class="btn small" id="ocr-to-chat">Perguntar à IA</button>
+              <button type="button" class="btn small" id="ocr-to-tr">Traduzir texto</button>
               <button type="button" class="btn small" id="ocr-to-kb">Salvar na base</button>
               <span class="hint" id="ocr-conf"></span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- ============ TRADUTOR ============ -->
+      <section class="panel" id="tab-tr" hidden>
+        <div class="row wrap">
+          <label class="check">De <select id="tr-src"></select></label>
+          <button type="button" class="btn small" id="tr-swap" title="Inverter idiomas" aria-label="Inverter idiomas">⇄</button>
+          <label class="check">Para <select id="tr-tgt"></select></label>
+          <span class="hint" id="tr-status"></span>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h3>Texto original</h3>
+            <textarea id="tr-in" rows="10" placeholder="Digite, cole ou fale o texto a traduzir… (Ctrl+Enter traduz)"></textarea>
+            <div class="row wrap">
+              <button type="button" class="btn primary" id="tr-go">Traduzir</button>
+              <button type="button" class="btn" id="tr-stop" hidden>Parar</button>
+              <button type="button" class="btn small" id="tr-mic">🎙 Falar</button>
+              <button type="button" class="btn small" id="tr-clear">Limpar</button>
+              <label class="check"><input type="checkbox" id="tr-live"> Traduzir ao digitar</label>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Tradução</h3>
+            <div id="tr-out" class="output" aria-live="polite">A tradução aparecerá aqui. Roda 100% no seu aparelho (NLLB-200).</div>
+            <div class="row wrap">
+              <button type="button" class="btn small" id="tr-copy">Copiar</button>
+              <button type="button" class="btn small" id="tr-speak">🔊 Ler em voz alta</button>
+              <button type="button" class="btn small" id="tr-to-chat">Enviar ao chat</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Frases úteis em emergência (PT → idioma escolhido)</h3>
+          <div class="row wrap" id="tr-phrases"></div>
         </div>
       </section>
 

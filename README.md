@@ -7,6 +7,7 @@ PÃ¡gina local de IA que roda **100% sem internet**, baseada nos exemplos 04 (t
 | **Chat** | Conversa com *temperature*, *top K*, mÃ¡x. tokens, streaming e botÃ£o Parar. OpÃ§Ã£o de usar a base de conhecimento (RAG) com as fontes citadas. | Gemma 3 1B ou Qwen2.5 0.5B (Transformers.js) |
 | **Multimodal** | Imagem â†’ texto, Ã¡udio â†’ texto (+ pergunta sobre o Ã¡udio), cÃ¢mera e microfone. Traduz PTâ‡„EN com o LLM local, como no exemplo 05. | SmolVLM 256M, Whisper Base/Tiny |
 | **Anomalias** | 4 mÃ©todos: comparar com referÃªncia (pixels), aprender o â€œnormalâ€ (CLIP por regiÃµes, estilo PatchCore), semÃ¢ntico zero-shot (CLIP) e objetos (DETR). Mapa de calor, caixas e botÃ£o â€œExplicar com IAâ€. | CLIP ViT-B/32, DETR, JS puro |
+| **Tradutor** | Tradução offline entre 20 idiomas (PT, EN, ES, FR, DE, IT, RU, UK, AR, ZH, JA, KO, HI, TR, SW e mais). Texto longo por trechos, voz via Whisper, leitura em voz alta (se o sistema tiver voz local), frases de emergência e atalho a partir do OCR. A aba Multimodal também usa este tradutor. | NLLB-200 600M (Transformers.js) |
 | **OCR** | LÃª texto de fotos (placas, rÃ³tulos, manuais). PortuguÃªs e inglÃªs. | Tesseract.js |
 | **Conhecimento** | 23 guias de sobrevivÃªncia e primeiros socorros + seus documentos (.txt, .md, .pdf). Busca hÃ­brida lexical + semÃ¢ntica. | MiniSearch, E5 multilÃ­ngue, PDF.js, idb-keyval |
 | **Sistema** | DiagnÃ³stico: GPU, threads, modelos em disco, memÃ³ria. | â€” |
@@ -18,8 +19,8 @@ Temas: escuro, claro (sol) e **noturno vermelho** (botÃ£o â— no topo).
 ```bash
 npm install
 npm run setup        # copia bibliotecas JS/WASM para public/vendor
-npm run models       # baixa modelos essenciais  (~1,6 GB)
-npm run models:full  # opcional: + Gemma 3 1B e Whisper Base (~+1 GB, total ~2,4 GB)
+npm run models       # baixa modelos essenciais  (~2,1 GB)
+npm run models:full  # opcional: + Gemma 3 1B e Whisper Base (~+1 GB, total ~3,3 GB)
 npm run verify       # confere se tudo estÃ¡ em disco
 ```
 

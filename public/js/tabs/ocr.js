@@ -2,6 +2,7 @@
 import * as kb from '../kb.js';
 import { $, el, bindDrop, cameraCapture, setBusy, toast } from '../ui.js';
 import { sendToChat } from './chat.js';
+import { sendToTranslate } from './translate.js';
 
 let file = null, worker = null, workerLang = '';
 
@@ -53,6 +54,7 @@ export function initOcr() {
     finally { setBusy(btn, false); }
   };
   $('#ocr-to-chat').onclick = () => { const t = $('#ocr-out').value.trim(); if (t) sendToChat(`Explique e resuma este texto lido de uma imagem:\n\n${t}`); };
+  $('#ocr-to-tr').onclick = () => { const t = $('#ocr-out').value.trim(); if (t) sendToTranslate(t, $('#ocr-lang').value === 'eng' ? 'eng_Latn' : 'por_Latn'); };
   $('#ocr-to-kb').onclick = async () => {
     const t = $('#ocr-out').value.trim();
     if (!t) return;
